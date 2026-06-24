@@ -1,0 +1,457 @@
+<!DOCTYPE html><html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Case Details — MCF LOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;font-size:13px;color:#1e293b}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:#f1f5f9}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+.card{background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.stat-card{background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.kpi-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.los-table{border-collapse:collapse;font-size:12px;width:100%}
+.los-table th{background:#f8fafc;color:#475569;font-weight:600;padding:10px 12px;text-align:left;border-bottom:2px solid #e2e8f0;white-space:nowrap}
+.los-table td{padding:10px 12px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+.los-table tbody tr:hover{background:#f8fafc;cursor:pointer}
+.form-label{display:block;font-size:11px;font-weight:600;color:#64748b;margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
+.form-input{width:100%;border:1px solid #e2e8f0;border-radius:8px;padding:8px 12px;font-size:13px;outline:none;transition:border .2s;background:#fff}
+.form-input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.1)}
+.form-select{width:100%;border:1px solid #e2e8f0;border-radius:8px;padding:8px 12px;font-size:13px;outline:none;background:#fff;cursor:pointer}
+.btn-primary{background:#1d4ed8;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .2s;text-decoration:none}
+.btn-primary:hover{background:#1e40af}
+.btn-outline{background:#fff;color:#374151;border:1px solid #d1d5db;border-radius:8px;padding:8px 16px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .2s;text-decoration:none}
+.btn-outline:hover{background:#f9fafb;border-color:#9ca3af}
+.btn-danger{background:#dc2626;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn-danger:hover{background:#b91c1c}
+.btn-success{background:#16a34a;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn-warning{background:#d97706;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn-sm{padding:5px 10px;font-size:11px;border-radius:6px}
+.tab-btn{padding:8px 16px;border:none;background:none;color:#64748b;font-size:12px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s}
+.tab-btn.active{color:#1d4ed8;border-bottom-color:#1d4ed8}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal-box{background:#fff;border-radius:16px;width:min(700px,95vw);max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.chip{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.chip-green{background:#dcfce7;color:#166534}
+.chip-blue{background:#dbeafe;color:#1e40af}
+.chip-red{background:#fee2e2;color:#991b1b}
+.chip-yellow{background:#fef9c3;color:#854d0e}
+.chip-purple{background:#f3e8ff;color:#6b21a8}
+.chip-orange{background:#ffedd5;color:#9a3412}
+.chip-slate{background:#f1f5f9;color:#475569}
+.chip-cyan{background:#cffafe;color:#155e75}
+.chip-teal{background:#ccfbf1;color:#134e4a}
+@media(max-width:768px){#sidebar{position:fixed;z-index:100;height:100vh;transform:translateX(-100%)}.sidebar-open #sidebar{transform:translateX(0)}}
+</style></head><body class="bg-slate-100"><div class="flex h-screen overflow-hidden"><aside id="sidebar" class="w-60 flex-shrink-0 bg-slate-900 flex flex-col h-screen">
+  <div class="px-5 py-4 border-b border-slate-700">
+    <div class="font-black text-white text-base tracking-tight">MCF LOS</div>
+    <div class="text-slate-400 text-xs mt-0.5">Muthoot Pappachan Chits</div>
+  </div>
+  <div class="px-3 py-3 border-b border-slate-700">
+    <div class="px-3 py-1.5 bg-slate-800 rounded-lg">
+      <div class="text-slate-400 text-xs">Logged in as</div>
+      <div class="text-white text-xs font-semibold mt-0.5">System Admin</div>
+    </div>
+  </div>
+  <nav class="flex-1 overflow-y-auto px-3 py-3 space-y-0.5"><a href="admin-dashboard.html" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-all text-slate-300 hover:bg-slate-700 hover:text-white">📊 Dashboard</a><a href="admin-users.html" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-all text-slate-300 hover:bg-slate-700 hover:text-white">👥 User Management</a><a href="admin-roles.html" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-all text-slate-300 hover:bg-slate-700 hover:text-white">🛡️ Role Management</a><a href="admin-permissions.html" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-all text-slate-300 hover:bg-slate-700 hover:text-white">🔐 Permission Matrix</a><a href="admin-branches.html" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-all text-slate-300 hover:bg-slate-700 hover:text-white">🏢 Branch Master</a><a href="admin-credit-hubs.html" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-all text-slate-300 hover:bg-slate-700 hover:text-white">🏦 Credit Hub Master</a><a href="admin-security-master.html" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-all text-slate-300 hover:bg-slate-700 hover:text-white">💎 Security Master</a><a href="admin-document-master.html" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-all text-slate-300 hover:bg-slate-700 hover:text-white">📋 Document Master</a><a href="admin-approval-matrix.html" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-all text-slate-300 hover:bg-slate-700 hover:text-white">✅ Approval Matrix</a><a href="admin-deviation-matrix.html" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-all text-slate-300 hover:bg-slate-700 hover:text-white">⚡ Deviation Matrix</a><a href="admin-workflow-config.html" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-all text-slate-300 hover:bg-slate-700 hover:text-white">⚙️ Workflow Config</a><a href="admin-audit-logs.html" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-all text-slate-300 hover:bg-slate-700 hover:text-white">📜 Audit Logs</a><a href="reports.html" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-all bg-blue-600 text-white">📈 Reports</a><a href="admin-settings.html" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-all text-slate-300 hover:bg-slate-700 hover:text-white">🔧 Settings</a></nav>
+  <div class="px-4 py-3 border-t border-slate-700">
+    <a href="index.html" class="flex items-center gap-2 text-slate-400 hover:text-white text-xs transition">🔓 Logout</a>
+  </div>
+</aside><div class="flex-1 flex flex-col min-w-0 overflow-hidden"><header class="bg-white border-b border-slate-200 px-6 py-3 flex items-center gap-4 flex-shrink-0 sticky top-0 z-40">
+  <button id="sidebarToggle" class="lg:hidden p-1 rounded text-slate-500 hover:bg-slate-100">☰</button>
+  <div class="flex-1">
+    <div class="font-bold text-slate-800 text-base">Case Details</div>
+    <div class="text-slate-400 text-xs mt-0.5">Home › Cases › Case Details</div>
+  </div>
+  <div class="flex items-center gap-3">
+    <div class="relative hidden md:block">
+      <input class="pl-8 pr-3 py-1.5 text-xs bg-slate-100 border border-slate-200 rounded-lg w-48 outline-none focus:ring-2 focus:ring-blue-500" placeholder="Search cases...">
+      <span class="absolute left-2.5 top-2 text-slate-400 text-xs">🔍</span>
+    </div>
+    <button id="notifBell" class="relative p-2 rounded-lg hover:bg-slate-100">
+      <span class="text-lg">🔔</span>
+      <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+    </button>
+    <div id="notifPanel" class="hidden absolute top-14 right-4 w-80 bg-white border border-slate-200 rounded-xl shadow-xl z-50 p-3">
+      <div class="font-semibold text-slate-700 mb-2 text-sm">Notifications</div>
+      <div class="space-y-2 text-xs">
+        <div class="p-2 bg-red-50 rounded-lg text-red-700">⚠️ SLA breach — MCF-2024-001816 overdue</div>
+        <div class="p-2 bg-blue-50 rounded-lg text-blue-700">📋 New case MCF-2024-001842 assigned</div>
+        <div class="p-2 bg-green-50 rounded-lg text-green-700">✅ MCF-2024-001808 disbursed successfully</div>
+      </div>
+    </div>
+    <div class="relative">
+      <button id="profileBtn" class="flex items-center gap-2 p-1.5 rounded-lg hover:bg-slate-100">
+        <div class="w-7 h-7 bg-blue-600 rounded-full flex items-center justify-center text-white text-xs font-bold">PR</div>
+        <span class="text-xs font-medium hidden md:block">Profile</span>
+      </button>
+      <div id="profileDrop" class="hidden absolute right-0 top-10 w-40 bg-white border border-slate-200 rounded-xl shadow-lg z-50 py-1">
+        <a href="admin-settings.html" class="block px-3 py-2 text-xs hover:bg-slate-50">⚙️ Settings</a>
+        <a href="index.html" class="block px-3 py-2 text-xs hover:bg-slate-50 text-red-600">🔓 Logout</a>
+      </div>
+    </div>
+  </div>
+</header><main class="flex-1 overflow-y-auto p-6"><!-- Workflow Tracker -->
+<div class="card p-4 mb-4">
+  <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Workflow Progress</div>
+  <div class="flex items-start gap-1 overflow-x-auto pb-2"><div class="flex flex-col items-center gap-1 min-w-0">
+          <div class="workflow-step done w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0">✓</div>
+          <div class="text-center"><div class="text-xs font-semibold text-slate-700 leading-none">Data Intake</div><div class="text-xs text-slate-400 mt-0.5">System</div></div>
+        </div><div class="flex-1 h-0.5 mt-4 rounded" style="background:#16a34a;min-width:4px"></div><div class="flex flex-col items-center gap-1 min-w-0">
+          <div class="workflow-step done w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0">✓</div>
+          <div class="text-center"><div class="text-xs font-semibold text-slate-700 leading-none">Branch Init</div><div class="text-xs text-slate-400 mt-0.5">Initiator</div></div>
+        </div><div class="flex-1 h-0.5 mt-4 rounded" style="background:#16a34a;min-width:4px"></div><div class="flex flex-col items-center gap-1 min-w-0">
+          <div class="workflow-step done w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0">✓</div>
+          <div class="text-center"><div class="text-xs font-semibold text-slate-700 leading-none">Scrutiny</div><div class="text-xs text-slate-400 mt-0.5">Scrutinizer</div></div>
+        </div><div class="flex-1 h-0.5 mt-4 rounded" style="background:#16a34a;min-width:4px"></div><div class="flex flex-col items-center gap-1 min-w-0">
+          <div class="workflow-step done w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0">✓</div>
+          <div class="text-center"><div class="text-xs font-semibold text-slate-700 leading-none">Hub Inward</div><div class="text-xs text-slate-400 mt-0.5">Hub Ctrl</div></div>
+        </div><div class="flex-1 h-0.5 mt-4 rounded" style="background:#16a34a;min-width:4px"></div><div class="flex flex-col items-center gap-1 min-w-0">
+          <div class="workflow-step done w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0">✓</div>
+          <div class="text-center"><div class="text-xs font-semibold text-slate-700 leading-none">FI</div><div class="text-xs text-slate-400 mt-0.5">FI Agent</div></div>
+        </div><div class="flex-1 h-0.5 mt-4 rounded" style="background:#16a34a;min-width:4px"></div><div class="flex flex-col items-center gap-1 min-w-0">
+          <div class="workflow-step done w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0">✓</div>
+          <div class="text-center"><div class="text-xs font-semibold text-slate-700 leading-none">Final Check</div><div class="text-xs text-slate-400 mt-0.5">Checker</div></div>
+        </div><div class="flex-1 h-0.5 mt-4 rounded" style="background:#16a34a;min-width:4px"></div><div class="flex flex-col items-center gap-1 min-w-0">
+          <div class="workflow-step active w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0">7</div>
+          <div class="text-center"><div class="text-xs font-semibold text-slate-700 leading-none">Deviation</div><div class="text-xs text-slate-400 mt-0.5">Dev. Auth</div></div>
+        </div><div class="flex-1 h-0.5 mt-4 rounded" style="background:#2563eb;min-width:4px"></div><div class="flex flex-col items-center gap-1 min-w-0">
+          <div class="workflow-step pending w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0">8</div>
+          <div class="text-center"><div class="text-xs font-semibold text-slate-700 leading-none">Recommend</div><div class="text-xs text-slate-400 mt-0.5">Rec. Auth</div></div>
+        </div><div class="flex-1 h-0.5 mt-4 rounded" style="background:#e2e8f0;min-width:4px"></div><div class="flex flex-col items-center gap-1 min-w-0">
+          <div class="workflow-step pending w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0">9</div>
+          <div class="text-center"><div class="text-xs font-semibold text-slate-700 leading-none">Credit Head</div><div class="text-xs text-slate-400 mt-0.5">Cr. Head</div></div>
+        </div><div class="flex-1 h-0.5 mt-4 rounded" style="background:#e2e8f0;min-width:4px"></div><div class="flex flex-col items-center gap-1 min-w-0">
+          <div class="workflow-step pending w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0">10</div>
+          <div class="text-center"><div class="text-xs font-semibold text-slate-700 leading-none">Final Appr</div><div class="text-xs text-slate-400 mt-0.5">Fin. Auth</div></div>
+        </div><div class="flex-1 h-0.5 mt-4 rounded" style="background:#e2e8f0;min-width:4px"></div><div class="flex flex-col items-center gap-1 min-w-0">
+          <div class="workflow-step pending w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0">11</div>
+          <div class="text-center"><div class="text-xs font-semibold text-slate-700 leading-none">Business</div><div class="text-xs text-slate-400 mt-0.5">Biz Appr</div></div>
+        </div><div class="flex-1 h-0.5 mt-4 rounded" style="background:#e2e8f0;min-width:4px"></div><div class="flex flex-col items-center gap-1 min-w-0">
+          <div class="workflow-step pending w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0">12</div>
+          <div class="text-center"><div class="text-xs font-semibold text-slate-700 leading-none">Disburse</div><div class="text-xs text-slate-400 mt-0.5">Disb. Team</div></div>
+        </div></div>
+</div>
+  <!-- Case Header -->
+  <div class="card p-5 mb-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 bg-indigo-100 rounded-2xl flex items-center justify-center text-indigo-700 text-xl font-bold">RV</div>
+        <div>
+          <div class="text-slate-800 font-bold text-lg">Rajendran V</div>
+          <div class="text-slate-500 text-xs">MPC/CF/38291 &nbsp;·&nbsp; HO Madurai Central &nbsp;·&nbsp; MCF-2024-004524</div>
+          <div class="flex items-center gap-2 mt-1">
+            <span class="bg-indigo-100 text-indigo-800 text-xs font-semibold px-2 py-0.5 rounded-full">Credit Review</span>
+            <span class="text-xs text-yellow-600 font-semibold">⏱ SLA: 24h remaining</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex gap-2 flex-wrap">
+        <button onclick="document.getElementById('auditModal').classList.remove('hidden')" class="btn-outline text-xs px-3 py-2">📜 Audit Trail</button>
+        <button onclick="alert('CAM PDF downloaded!')" class="btn-outline text-xs px-3 py-2">📄 Download CAM</button>
+        <button onclick="alert('Case printed!')" class="btn-outline text-xs px-3 py-2">🖨️ Print</button>
+      </div>
+    </div>
+    <div class="grid grid-cols-3 sm:grid-cols-6 gap-3 mt-4 pt-4 border-t border-slate-100">
+      <div class="text-center"><div class="text-xs text-slate-400">Prize Money</div><div class="font-bold text-slate-800">₹5,00,000</div></div>
+      <div class="text-center"><div class="text-xs text-slate-400">Future Liability</div><div class="font-bold text-red-700">₹6,80,000</div></div>
+      <div class="text-center"><div class="text-xs text-slate-400">CIBIL Score</div><div class="font-bold text-green-700">761</div></div>
+      <div class="text-center"><div class="text-xs text-slate-400">TAT</div><div class="font-bold text-slate-800">12 days</div></div>
+      <div class="text-center"><div class="text-xs text-slate-400">Initiator</div><div class="font-bold text-slate-800">Sundar M</div></div>
+      <div class="text-center"><div class="text-xs text-slate-400">Assigned</div><div class="font-bold text-slate-800">08 Jan 2024</div></div>
+    </div>
+  </div>
+
+  <!-- Main Tabs -->
+  <div class="card mb-4">
+    <div class="flex border-b border-slate-200 px-5 overflow-x-auto">
+      <button onclick="switchTab(this,'t1')" class="tab-btn text-xs font-semibold py-3 px-4 border-b-2 border-blue-600 text-blue-600 whitespace-nowrap">Customer</button>
+      <button onclick="switchTab(this,'t2')" class="tab-btn text-xs font-semibold py-3 px-4 border-b-2 border-transparent text-slate-500 whitespace-nowrap">Security</button>
+      <button onclick="switchTab(this,'t3')" class="tab-btn text-xs font-semibold py-3 px-4 border-b-2 border-transparent text-slate-500 whitespace-nowrap">Documents</button>
+      <button onclick="switchTab(this,'t4')" class="tab-btn text-xs font-semibold py-3 px-4 border-b-2 border-transparent text-slate-500 whitespace-nowrap">Guarantors</button>
+      <button onclick="switchTab(this,'t5')" class="tab-btn text-xs font-semibold py-3 px-4 border-b-2 border-transparent text-slate-500 whitespace-nowrap">CIBIL</button>
+      <button onclick="switchTab(this,'t6')" class="tab-btn text-xs font-semibold py-3 px-4 border-b-2 border-transparent text-slate-500 whitespace-nowrap">FI Report</button>
+      <button onclick="switchTab(this,'t7')" class="tab-btn text-xs font-semibold py-3 px-4 border-b-2 border-transparent text-slate-500 whitespace-nowrap">Scorecard</button>
+      <button onclick="switchTab(this,'t8')" class="tab-btn text-xs font-semibold py-3 px-4 border-b-2 border-transparent text-slate-500 whitespace-nowrap">CAM</button>
+      <button onclick="switchTab(this,'t9')" class="tab-btn text-xs font-semibold py-3 px-4 border-b-2 border-transparent text-slate-500 whitespace-nowrap">Dispatch</button>
+    </div>
+
+    <!-- Tab: Customer -->
+    <div id="t1" class="p-5 tab-content">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div><label class="form-label">Full Name</label><input class="form-input" value="Rajendran V" readonly></div>
+        <div><label class="form-label">Loyalty ID</label><input class="form-input" value="MPC/CF/38291" readonly></div>
+        <div><label class="form-label">Mobile</label><input class="form-input" value="94421 XXXXX" readonly></div>
+        <div><label class="form-label">Date of Birth</label><input class="form-input" value="15/06/1978" readonly></div>
+        <div><label class="form-label">PAN</label><input class="form-input" value="ABCDE1234F" readonly></div>
+        <div><label class="form-label">Aadhaar</label><input class="form-input" value="XXXX XXXX 5678" readonly></div>
+        <div><label class="form-label">Occupation</label><input class="form-input" value="Businessman" readonly></div>
+        <div><label class="form-label">Monthly Income</label><input class="form-input" value="₹1,45,000" readonly></div>
+        <div class="sm:col-span-2"><label class="form-label">Present Address</label><textarea class="form-input" rows="2" readonly>42, Race Course Road, Madurai — 625002, Tamil Nadu</textarea></div>
+        <div class="sm:col-span-2"><label class="form-label">Permanent Address</label><textarea class="form-input" rows="2" readonly>Same as Present Address</textarea></div>
+        <div><label class="form-label">Branch</label><input class="form-input" value="Madurai Central" readonly></div>
+        <div><label class="form-label">Kurie No</label><input class="form-input" value="B2/08/2022" readonly></div>
+        <div><label class="form-label">Draw No</label><input class="form-input" value="1" readonly></div>
+        <div><label class="form-label">Draw Date</label><input class="form-input" value="Jan 2024" readonly></div>
+        <div><label class="form-label">Prize Money</label><input class="form-input" value="₹5,00,000" readonly></div>
+        <div><label class="form-label">Future Liability</label><input class="form-input" value="₹6,80,000" readonly></div>
+        <div><label class="form-label">Pending Days</label><input class="form-input" value="210 days" readonly></div>
+        <div><label class="form-label">BidLoss</label><input class="form-input" value="—" readonly></div>
+      </div>
+    </div>
+
+    <!-- Tab: Security -->
+    <div id="t2" class="p-5 tab-content hidden">
+      <div class="mb-4 bg-slate-50 rounded-xl p-4 flex flex-wrap gap-4">
+        <div class="text-center"><div class="text-xs text-slate-500">Total Future Liability</div><div class="font-bold text-red-700">₹6,80,000</div></div>
+        <div class="text-center"><div class="text-xs text-slate-500">Total Accepted Value</div><div class="font-bold text-green-700">₹6,80,000</div></div>
+        <div class="text-center"><div class="text-xs text-slate-500">Remaining Liability</div><div class="font-bold text-green-700">₹0 ✓</div></div>
+        <div class="text-center"><div class="text-xs text-slate-500">Coverage</div><div class="font-bold text-green-700">100%</div></div>
+      </div>
+      <table class="los-table w-full">
+        <thead><tr><th>#</th><th>Security Type</th><th>Holder</th><th>Party Type</th><th>USN / Ref</th><th>Input Fields</th><th>Accepted Value</th><th>Documents</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>1</td><td class="font-medium">Gold Ornaments</td><td>Rajendran V</td><td><span class="bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded text-xs">Self</span></td><td>USN-20220803</td>
+            <td class="text-xs">4 items · 48.5g net · ₹5,850/g</td>
+            <td class="font-bold text-green-700">₹2,83,725</td>
+            <td class="text-xs text-blue-600">GP-1 ✓</td>
+            <td><span class="text-green-700 font-semibold text-xs">Verified ✓</span></td>
+          </tr>
+          <tr>
+            <td>2</td><td class="font-medium">Chit Passbook</td><td>Rajendran V</td><td><span class="bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded text-xs">Self</span></td><td>MPC/CF/38291</td>
+            <td class="text-xs">Kurie A1/04/2020 · FL as per API</td>
+            <td class="font-bold text-green-700">₹3,96,275</td>
+            <td class="text-xs text-blue-600">PB-1,2,3 ✓</td>
+            <td><span class="text-green-700 font-semibold text-xs">Verified ✓</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Tab: Documents -->
+    <div id="t3" class="p-5 tab-content hidden">
+      <div class="flex items-center justify-between mb-3">
+        <div class="text-sm font-semibold text-slate-700">Document Checklist — Auto-generated by CRM Document Linking Protocol</div>
+        <span class="text-xs text-green-700 font-semibold bg-green-50 px-2 py-1 rounded-lg">13/15 Verified</span>
+      </div>
+      <table class="los-table w-full text-xs">
+        <thead><tr><th>Form Code</th><th>Document</th><th>Party</th><th>Status</th><th>Uploaded By</th><th>Upload Date</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td class="font-mono text-blue-700">MD-1</td><td>Application Form</td><td>Subscriber</td><td><span class="text-green-700 font-semibold">Verified ✓</span></td><td>Sundar M</td><td>08 Jan 2024</td><td><a href="admin-audit-logs.html" class="text-blue-600 hover:underline">View</a></td></tr>
+          <tr><td class="font-mono text-blue-700">MD-2</td><td>ID Proof — Aadhaar</td><td>Subscriber</td><td><span class="text-green-700 font-semibold">Verified ✓</span></td><td>Sundar M</td><td>08 Jan 2024</td><td><a href="admin-audit-logs.html" class="text-blue-600 hover:underline">View</a></td></tr>
+          <tr><td class="font-mono text-blue-700">MD-3</td><td>Address Proof</td><td>Subscriber</td><td><span class="text-green-700 font-semibold">Verified ✓</span></td><td>Sundar M</td><td>08 Jan 2024</td><td><a href="admin-audit-logs.html" class="text-blue-600 hover:underline">View</a></td></tr>
+          <tr><td class="font-mono text-blue-700">MD-5</td><td>Property Tax Receipt</td><td>Subscriber</td><td><span class="text-green-700 font-semibold">Verified ✓</span></td><td>Sundar M</td><td>08 Jan 2024</td><td><a href="admin-audit-logs.html" class="text-blue-600 hover:underline">View</a></td></tr>
+          <tr><td class="font-mono text-blue-700">MD-7</td><td>PAN Card</td><td>Subscriber</td><td><span class="text-green-700 font-semibold">Verified ✓</span></td><td>Sundar M</td><td>08 Jan 2024</td><td><a href="admin-audit-logs.html" class="text-blue-600 hover:underline">View</a></td></tr>
+          <tr><td class="font-mono text-blue-700">MD-13</td><td>Bank Statement 12m</td><td>Subscriber</td><td><span class="text-green-700 font-semibold">Verified ✓</span></td><td>Sundar M</td><td>09 Jan 2024</td><td><a href="admin-audit-logs.html" class="text-blue-600 hover:underline">View</a></td></tr>
+          <tr><td class="font-mono text-blue-700">GP-1</td><td>Gold Security Form</td><td>Subscriber</td><td><span class="text-green-700 font-semibold">Verified ✓</span></td><td>Sundar M</td><td>09 Jan 2024</td><td><a href="admin-audit-logs.html" class="text-blue-600 hover:underline">View</a></td></tr>
+          <tr><td class="font-mono text-blue-700">PB-1</td><td>Chit Passbook — Latest Entry</td><td>Subscriber</td><td><span class="text-green-700 font-semibold">Verified ✓</span></td><td>Sundar M</td><td>09 Jan 2024</td><td><a href="admin-audit-logs.html" class="text-blue-600 hover:underline">View</a></td></tr>
+          <tr><td class="font-mono text-blue-700">PB-2</td><td>Chit Pass Entry / Prize Cert</td><td>Subscriber</td><td><span class="text-green-700 font-semibold">Verified ✓</span></td><td>Sundar M</td><td>09 Jan 2024</td><td><a href="admin-audit-logs.html" class="text-blue-600 hover:underline">View</a></td></tr>
+          <tr><td class="font-mono text-blue-700">PB-3</td><td>Chit Group Statement</td><td>Subscriber</td><td><span class="text-green-700 font-semibold">Verified ✓</span></td><td>Sundar M</td><td>09 Jan 2024</td><td><a href="admin-audit-logs.html" class="text-blue-600 hover:underline">View</a></td></tr>
+          <tr><td class="font-mono text-blue-700">MD-4</td><td>Income Proof — ITR 3yr</td><td>Subscriber</td><td><span class="text-green-700 font-semibold">Verified ✓</span></td><td>Sundar M</td><td>10 Jan 2024</td><td><a href="admin-audit-logs.html" class="text-blue-600 hover:underline">View</a></td></tr>
+          <tr><td class="font-mono text-blue-700">MD-6</td><td>Passport Photographs (2)</td><td>Subscriber</td><td><span class="text-green-700 font-semibold">Verified ✓</span></td><td>Sundar M</td><td>10 Jan 2024</td><td><a href="admin-audit-logs.html" class="text-blue-600 hover:underline">View</a></td></tr>
+          <tr><td class="font-mono text-blue-700">MD-8</td><td>Signature Verification</td><td>Subscriber</td><td><span class="text-green-700 font-semibold">Verified ✓</span></td><td>Sundar M</td><td>10 Jan 2024</td><td><a href="admin-audit-logs.html" class="text-blue-600 hover:underline">View</a></td></tr>
+          <tr><td class="font-mono text-blue-700">MD-14</td><td>CIBIL Authorization</td><td>Subscriber</td><td><span class="text-yellow-700 font-semibold">Uploaded</span></td><td>Sundar M</td><td>11 Jan 2024</td><td><a href="admin-audit-logs.html" class="text-blue-600 hover:underline">Verify</a></td></tr>
+          <tr><td class="font-mono text-blue-700">MD-15</td><td>Additional Document</td><td>Subscriber</td><td><span class="text-slate-400 font-semibold">Pending</span></td><td>—</td><td>—</td><td><button onclick="alert('Upload document!')" class="text-blue-600 hover:underline">Upload</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Tab: Guarantors -->
+    <div id="t4" class="p-5 tab-content hidden">
+      <div class="flex items-center justify-between mb-3"><div class="font-semibold text-slate-700 text-sm">Guarantors & Third Parties</div><button onclick="alert('Add guarantor form!')" class="btn-primary text-xs px-3 py-1.5">+ Add Guarantor</button></div>
+      <table class="los-table w-full text-xs">
+        <thead><tr><th>Type</th><th>Name</th><th>Loyalty ID</th><th>Profile</th><th>Properties</th><th>FL with Us</th><th>FL as Surety</th><th>Total FL</th><th>Gross Income</th><th>Surplus</th><th>Eligibility</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded text-xs">Subscriber</span></td>
+            <td class="font-medium">Rajendran V</td><td>MPC/CF/38291</td><td>Businessman</td><td>2</td>
+            <td>₹6,80,000</td><td>₹0</td><td>₹6,80,000</td>
+            <td>₹1,45,000</td><td class="text-green-700 font-semibold">₹63,500</td>
+            <td><span class="text-green-700 font-semibold">Eligible ✓</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="mt-4 bg-slate-50 rounded-xl p-4 text-xs">
+        <div class="font-semibold text-slate-700 mb-2">Eligibility Formula</div>
+        <div class="text-slate-600">Surplus = Gross Income − (EMI + Commitments + Chit Instalment) &nbsp;|&nbsp; Repayment Capacity = 70% × Validated Income − Total Obligations</div>
+        <div class="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div class="bg-white rounded-lg p-2 text-center"><div class="text-slate-400">Gross Income [A]</div><div class="font-bold text-slate-800">₹1,45,000</div></div>
+          <div class="bg-white rounded-lg p-2 text-center"><div class="text-slate-400">EMI+Commit [B]</div><div class="font-bold text-slate-800">₹38,000</div></div>
+          <div class="bg-white rounded-lg p-2 text-center"><div class="text-slate-400">Chit Install [C]</div><div class="font-bold text-slate-800">₹40,000</div></div>
+          <div class="bg-white rounded-lg p-2 text-center"><div class="text-slate-400">Surplus [A-B-C]</div><div class="font-bold text-green-700">₹67,000</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: CIBIL -->
+    <div id="t5" class="p-5 tab-content hidden">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+        <div class="bg-gradient-to-br from-green-500 to-green-700 rounded-2xl p-5 text-white">
+          <div class="text-green-100 text-xs font-semibold uppercase tracking-wider">CIBIL Score</div>
+          <div class="text-6xl font-black mt-2">761</div>
+          <div class="text-green-100 text-sm mt-1">PRIME — Excellent Credit Profile</div>
+          <div class="mt-3 bg-white/20 rounded-xl p-3 text-xs">
+            <div class="flex justify-between mb-1"><span>Score Range</span><span class="font-semibold">750–900</span></div>
+            <div class="flex justify-between"><span>Category</span><span class="font-semibold">Prime ★</span></div>
+          </div>
+        </div>
+        <div class="space-y-3">
+          <div class="stat-card p-3"><div class="text-xs text-slate-500">Total Active Accounts</div><div class="font-bold text-slate-800">4</div></div>
+          <div class="stat-card p-3"><div class="text-xs text-slate-500">Derogatory Marks</div><div class="font-bold text-green-700">None ✓</div></div>
+          <div class="stat-card p-3"><div class="text-xs text-slate-500">DPD > 30 (6 months)</div><div class="font-bold text-green-700">0 days ✓</div></div>
+          <div class="stat-card p-3"><div class="text-xs text-slate-500">Enquiries (6 months)</div><div class="font-bold text-green-700">1 (within limit) ✓</div></div>
+          <div class="stat-card p-3"><div class="text-xs text-slate-500">AML / PEP Status</div><div class="font-bold text-green-700">Clear ✓</div></div>
+        </div>
+      </div>
+      <table class="los-table w-full text-xs">
+        <thead><tr><th>Account Type</th><th>Lender</th><th>Outstanding</th><th>Limit</th><th>Status</th><th>DPD</th></tr></thead>
+        <tbody>
+          <tr><td>Home Loan</td><td>SBI</td><td>₹22,00,000</td><td>₹30,00,000</td><td><span class="text-green-700 font-semibold">Current</span></td><td>0</td></tr>
+          <tr><td>Business OD</td><td>HDFC</td><td>₹8,50,000</td><td>₹15,00,000</td><td><span class="text-green-700 font-semibold">Current</span></td><td>0</td></tr>
+          <tr><td>Credit Card</td><td>Axis Bank</td><td>₹32,000</td><td>₹5,00,000</td><td><span class="text-green-700 font-semibold">Current</span></td><td>0</td></tr>
+          <tr><td>Chit Finance</td><td>MPC</td><td>₹6,80,000</td><td>₹6,80,000</td><td><span class="text-green-700 font-semibold">Current</span></td><td>0</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Tab: FI Report -->
+    <div id="t6" class="p-5 tab-content hidden">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4 text-xs">
+        <div><div class="form-label">FI Agent</div><div class="font-semibold">Ramesh K</div></div>
+        <div><div class="form-label">Visit Date</div><div class="font-semibold">14 Jan 2024</div></div>
+        <div><div class="form-label">Visit Time</div><div class="font-semibold">10:30 AM</div></div>
+        <div><div class="form-label">GPS Coordinates</div><div class="font-semibold text-green-700">9.9252° N, 78.1198° E ✓</div></div>
+        <div><div class="form-label">Photos Uploaded</div><div class="font-semibold text-green-700">5 ✓</div></div>
+        <div><div class="form-label">KYC Video</div><div class="font-semibold text-green-700">Uploaded ✓</div></div>
+        <div><div class="form-label">Distance from Addr</div><div class="font-semibold">0.4 km ✓</div></div>
+        <div><div class="form-label">Overall Recommendation</div><div class="font-semibold text-green-700">POSITIVE ✓</div></div>
+      </div>
+      <div class="bg-slate-50 rounded-xl p-4 mb-4">
+        <div class="font-semibold text-slate-700 text-xs mb-2">Questionnaire Results</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div class="flex items-center gap-2 text-xs"><span class="text-green-600">✓</span>Applicant personally present at address</div>
+          <div class="flex items-center gap-2 text-xs"><span class="text-green-600">✓</span>Address matches application</div>
+          <div class="flex items-center gap-2 text-xs"><span class="text-green-600">✓</span>Residing > 2 years at address</div>
+          <div class="flex items-center gap-2 text-xs"><span class="text-green-600">✓</span>Occupation matches observation</div>
+          <div class="flex items-center gap-2 text-xs"><span class="text-green-600">✓</span>Income consistent with lifestyle</div>
+          <div class="flex items-center gap-2 text-xs"><span class="text-green-600">✓</span>Property appears free of disputes</div>
+          <div class="flex items-center gap-2 text-xs"><span class="text-green-600">✓</span>Neighbours confirmed details</div>
+          <div class="flex items-center gap-2 text-xs"><span class="text-green-600">✓</span>Applicant cooperative</div>
+        </div>
+      </div>
+      <div class="bg-green-50 border border-green-200 rounded-xl p-4 text-xs">
+        <div class="font-semibold text-green-800 mb-1">FI Agent Remarks:</div>
+        <div class="text-green-700">Property at Race Course Road, Madurai visited. 2-storey residential-cum-business property in excellent condition. Applicant (Rajendran V) was present and highly cooperative. Business operations verified — manufacturing unit observed on ground floor. Reputable neighbours confirmed residency > 8 years. Monthly turnover appears consistent with ₹1.4L income. No adverse observations. Strongly recommend.</div>
+      </div>
+    </div>
+
+    <!-- Tab: Scorecard -->
+    <div id="t7" class="p-5 tab-content hidden">
+      <div class="font-semibold text-slate-700 text-sm mb-4">Credit Risk Scorecard — MCF-2024-004524</div>
+      <table class="los-table w-full text-xs mb-4">
+        <thead><tr><th>Parameter</th><th>Weight</th><th>Score (1–5)</th><th>Weighted Score</th><th>Basis</th></tr></thead>
+        <tbody>
+          <tr><td class="font-medium">CIBIL Score</td><td>25%</td><td class="text-green-700 font-bold">5</td><td class="font-bold">1.25</td><td>761 — 750+</td></tr>
+          <tr><td class="font-medium">Repayment Capacity</td><td>20%</td><td class="text-green-700 font-bold">4</td><td class="font-bold">0.80</td><td>₹63,500 — High</td></tr>
+          <tr><td class="font-medium">Security Coverage Ratio</td><td>15%</td><td class="text-green-700 font-bold">5</td><td class="font-bold">0.75</td><td>100% — >130%</td></tr>
+          <tr><td class="font-medium">Income Stability</td><td>15%</td><td class="text-green-700 font-bold">3</td><td class="font-bold">0.45</td><td>Business > 3 years</td></tr>
+          <tr><td class="font-medium">Chit Track Record</td><td>10%</td><td class="text-green-700 font-bold">5</td><td class="font-bold">0.50</td><td>8+ years, no default</td></tr>
+          <tr><td class="font-medium">Property Ownership</td><td>5%</td><td class="text-green-700 font-bold">5</td><td class="font-bold">0.25</td><td>Own 2 properties</td></tr>
+          <tr><td class="font-medium">FI Recommendation</td><td>10%</td><td class="text-green-700 font-bold">5</td><td class="font-bold">0.50</td><td>Positive</td></tr>
+          <tr class="bg-green-50"><td colspan="2" class="font-bold text-slate-700">Composite Score</td><td class="font-bold text-green-700 text-base">4.7</td><td class="font-bold text-green-700">4.50</td><td><span class="bg-green-200 text-green-800 px-2 py-0.5 rounded-full font-semibold">PRIME — LOW RISK</span></td></tr>
+        </tbody>
+      </table>
+      <canvas id="scorecardChart" height="100"></canvas>
+    </div>
+
+    <!-- Tab: CAM -->
+    <div id="t8" class="p-5 tab-content hidden">
+      <div class="flex items-center justify-between mb-4">
+        <div class="font-semibold text-slate-700 text-sm">Credit Appraisal Memo — MCF-2024-004524</div>
+        <button onclick="alert('CAM PDF downloaded!')" class="btn-primary text-xs px-3 py-1.5">📄 Download PDF</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="bg-slate-50 rounded-xl p-4"><div class="font-semibold text-slate-700 mb-2 text-sm">Case Summary</div><div class="grid grid-cols-2 sm:grid-cols-3 gap-2"><div><span class="text-slate-500">Applicant:</span> <span class="font-medium">Rajendran V</span></div><div><span class="text-slate-500">Loyalty ID:</span> <span class="font-medium">MPC/CF/38291</span></div><div><span class="text-slate-500">Branch:</span> <span class="font-medium">Madurai Central</span></div><div><span class="text-slate-500">Security:</span> <span class="font-medium">Gold + Chit Passbook</span></div><div><span class="text-slate-500">Total FL:</span> <span class="font-bold text-red-700">₹6,80,000</span></div><div><span class="text-slate-500">Applied:</span> <span class="font-medium">08 Jan 2024</span></div></div></div>
+        <div class="bg-green-50 rounded-xl p-4 border border-green-100"><div class="font-semibold text-green-800 mb-1">Final Checker Recommendation</div><div class="text-green-700">All documents verified. CIBIL 761. Positive FI. Security covers 100% FL. No policy deviations. Recommend Approval for ₹6,80,000.</div></div>
+        <div class="bg-blue-50 rounded-xl p-4 border border-blue-100"><div class="font-semibold text-blue-800 mb-1">Credit Head Decision</div><div class="text-blue-700">In-Principal Approved. ₹6,80,000. Valid 30 days from approval date. No conditions precedent.</div></div>
+        <div class="bg-slate-100 rounded-xl p-4"><div class="font-semibold text-slate-700 mb-1">Decision Authority</div><div class="grid grid-cols-2 gap-2"><div><span class="text-slate-500">Checked by:</span> <span class="font-medium">Kavitha P (Final Checker)</span></div><div><span class="text-slate-500">Recommended by:</span> <span class="font-medium">Vijayalakshmi R</span></div><div><span class="text-slate-500">Credit Head:</span> <span class="font-medium">Dr. Suresh Babu</span></div><div><span class="text-slate-500">Date:</span> <span class="font-medium">14 Jan 2024</span></div></div></div>
+      </div>
+    </div>
+
+    <!-- Tab: Dispatch -->
+    <div id="t9" class="p-5 tab-content hidden">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="bg-green-50 border border-green-200 rounded-xl p-4 text-xs">
+          <div class="font-semibold text-green-800 mb-3 text-sm">Dispatch Record</div>
+          <div class="space-y-2">
+            <div class="flex justify-between"><span class="text-slate-500">Dispatched By</span><span class="font-semibold">Vijay N (Scrutinizer)</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Dispatch Date</span><span class="font-semibold">10 Jan 2024</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Courier</span><span class="font-semibold">Blue Dart</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">AWB Number</span><span class="font-semibold font-mono">AWB-94812346</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Credit Hub</span><span class="font-semibold">Madurai Hub</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">AWB Status</span><span class="font-semibold text-green-700">Delivered ✓</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Received By</span><span class="font-semibold">Anandan R (Hub Ctrl)</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Receipt Date</span><span class="font-semibold">11 Jan 2024</span></div>
+          </div>
+        </div>
+        <div class="space-y-2 text-xs">
+          <div class="font-semibold text-slate-700 text-sm mb-2">Document Checklist Dispatched</div>
+          <div class="flex items-center gap-2 p-2 bg-green-50 rounded-lg"><span class="text-green-600">✓</span>Application Form + KYC — 4 docs</div>
+          <div class="flex items-center gap-2 p-2 bg-green-50 rounded-lg"><span class="text-green-600">✓</span>Income Documents — 2 docs</div>
+          <div class="flex items-center gap-2 p-2 bg-green-50 rounded-lg"><span class="text-green-600">✓</span>Gold Security Form (GP-1)</div>
+          <div class="flex items-center gap-2 p-2 bg-green-50 rounded-lg"><span class="text-green-600">✓</span>Chit Passbook (PB-1,2,3)</div>
+          <div class="flex items-center gap-2 p-2 bg-green-50 rounded-lg"><span class="text-green-600">✓</span>Bank Statement 12 months</div>
+          <div class="flex items-center gap-2 p-2 bg-green-50 rounded-lg"><span class="text-green-600">✓</span>CIBIL Authorization</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Bar -->
+  <div class="card p-4 flex flex-wrap gap-3 items-center">
+    <div class="flex-1 text-sm text-slate-500">Current Stage: <span class="font-semibold text-indigo-700">Credit Review (Stage 7/12)</span> &nbsp;·&nbsp; Pending Action by: <span class="font-semibold text-slate-700">Credit Manager</span></div>
+    <button onclick="alert('Case approved and forwarded!')" class="btn-success text-sm">✅ Approve &amp; Forward</button>
+    <button onclick="alert('Deviation raised!')" class="btn-warning text-sm">⚡ Raise Deviation</button>
+    <button onclick="alert('Case reverted!')" class="btn-danger text-sm">↩️ Revert</button>
+    <button onclick="document.getElementById('remarksModal').classList.remove('hidden')" class="btn-outline text-sm">💬 Add Remarks</button>
+  </div></main></div></div><script>
+const CASES = [
+  {id:'MCF-2024-001842',applicant:'Mr. Ramesh Gopalakrishnan',mobile:'98401-11111',dob:'15 May 1978',address:'14, Anna Nagar 4th St, Chennai',pan:'RXXXG5678K',aadhaar:'4321 8765 1234',income:45000,obligations:8000,security:'Gold Ornaments',amount:850000,tenure:36,branch:'Chennai HO',status:'BRANCH_WIP',cibil:748,ltv:75,weight:'98g @ 22K',mktVal:607600,guarantor:'Mrs. Savithri Ramesh',initiator:'Priya Ramachandran',hub:'Chennai Hub',applied:'16 Jan 2024',sla:'1 day'},
+  {id:'MCF-2024-001841',applicant:'Mrs. Kavitha Subramanian',mobile:'98401-22222',dob:'3 Aug 1985',address:'7, Besant Nagar, Chennai',pan:'KXXXS1234P',aadhaar:'5432 8765 2345',income:32000,obligations:5000,security:'LIC Policy',amount:325000,tenure:24,branch:'Chennai HO',status:'SCRUTINY_PENDING',cibil:712,ltv:85,weight:'Surrender Val: 3.8L',mktVal:380000,guarantor:'Mr. P Subramanian',initiator:'Rekha Suresh',hub:'Chennai Hub',applied:'15 Jan 2024',sla:'Dispatched'},
+  {id:'MCF-2024-001839',applicant:'Mr. Pradeep Natarajan',mobile:'98401-33333',dob:'22 Dec 1980',address:'5, T Nagar, Chennai',pan:'PXXXN9012Q',aadhaar:'6543 9876 3456',income:58000,obligations:12000,security:'Gold Ornaments',amount:1200000,tenure:48,branch:'Trichy Main',status:'HUB_INWARD',cibil:765,ltv:75,weight:'165g @ 22K',mktVal:1023000,guarantor:'Mrs. Geeta Natarajan',initiator:'Manoj Thangavel',hub:'Trichy Hub',applied:'14 Jan 2024',sla:'At Hub'},
+  {id:'MCF-2024-001835',applicant:'Mr. Arun Kumar Pillai',mobile:'98401-44444',dob:'10 Feb 1975',address:'22, Gandhi Nagar, Trichy',pan:'AXXXP3456R',aadhaar:'7654 1234 4567',income:75000,obligations:15000,security:'Fixed Deposit',amount:1500000,tenure:60,branch:'Trichy Main',status:'FI_INITIATED',cibil:801,ltv:90,weight:'FD: HDFC 18L',mktVal:1800000,guarantor:'Mr. Vijay Pillai',initiator:'Manoj Thangavel',hub:'Trichy Hub',applied:'12 Jan 2024',sla:'FI Due 19 Jan'},
+  {id:'MCF-2024-001829',applicant:'Ms. Meena Devi Krishnan',mobile:'98401-55555',dob:'7 Jul 1990',address:'3, Maraimalai Nagar, Coimbatore',pan:'MXXXK7890S',aadhaar:'8765 2345 5678',income:28000,obligations:3500,security:'Chit Passbook',amount:200000,tenure:18,branch:'Coimbatore North',status:'BRANCH_WIP',cibil:680,ltv:80,weight:'MPC Chit 2.5L',mktVal:250000,guarantor:'Mr. Rajan K',initiator:'Sundar Muthusamy',hub:'Coimbatore Hub',applied:'13 Jan 2024',sla:'2 days left'},
+  {id:'MCF-2024-001820',applicant:'Mr. Suresh Lakshminarayan',mobile:'98401-66666',dob:'18 Mar 1968',address:'9, Race Course Rd, Coimbatore',pan:'SXXXL2345T',aadhaar:'9876 3456 6789',income:120000,obligations:25000,security:'Bank Guarantee',amount:5000000,tenure:36,branch:'Coimbatore North',status:'CREDIT_REVIEW',cibil:822,ltv:100,weight:'ICICI Bank BG',mktVal:5000000,guarantor:'M/s. Suresh Enterprises',initiator:'Sundar Muthusamy',hub:'Coimbatore Hub',applied:'10 Jan 2024',sla:'With RA'},
+  {id:'MCF-2024-001815',applicant:'Mrs. Lakshmi Meenakshisundaram',mobile:'98401-77777',dob:'25 Nov 1972',address:'18, West Masi St, Madurai',pan:'LXXXM8901U',aadhaar:'1234 4567 7890',income:95000,obligations:20000,security:'Mortgage',amount:7500000,tenure:84,branch:'Madurai Central',status:'IN_PRINCIPAL_APPROVED',cibil:789,ltv:60,weight:'Res. Property: Madurai',mktVal:12500000,guarantor:'Mr. K Meenakshisundaram',initiator:'Rekha Suresh',hub:'Madurai Hub',applied:'8 Jan 2024',sla:'Approved'},
+  {id:'MCF-2024-001808',applicant:'Mr. Karthikeyan Natarajan',mobile:'98401-88888',dob:'12 Sep 1983',address:'6, Nehru St, Salem',pan:'KXXXN5678V',aadhaar:'2345 5678 8901',income:38000,obligations:6000,security:'Gold Ornaments',amount:450000,tenure:24,branch:'Salem Branch',status:'CLOSED',cibil:734,ltv:75,weight:'58g @ 22K',mktVal:359600,guarantor:'Mrs. Bharathi K',initiator:'Anitha Selvam',hub:'Chennai Hub',applied:'5 Jan 2024',sla:'Disbursed'},
+  {id:'MCF-2024-001800',applicant:'Mr. Pandiarajan Murugesan',mobile:'98401-99999',dob:'30 Jun 1977',address:'11, Bharathiar St, Erode',pan:'PXXXM9012W',aadhaar:'3456 6789 9012',income:52000,obligations:10000,security:'Demat Shares',amount:800000,tenure:36,branch:'Erode Branch',status:'READY_DISBURSEMENT',cibil:756,ltv:60,weight:'HDFC: 1200 shs',mktVal:1333333,guarantor:'Ms. Selvi M',initiator:'Vijay Narayanan',hub:'Chennai Hub',applied:'2 Jan 2024',sla:'UTR Pending'},
+  {id:'MCF-2024-001795',applicant:'Mrs. Usha Rangarajan',mobile:'98402-11111',dob:'14 Apr 1969',address:'24, Raja St, Madurai',pan:'UXXXR6789X',aadhaar:'4567 7890 0123',income:85000,obligations:18000,security:'Mortgage',amount:8000000,tenure:120,branch:'Madurai Central',status:'BUSINESS_APPROVED',cibil:810,ltv:55,weight:'Com. Property: Madurai',mktVal:14545455,guarantor:'Mr. Rangan U',initiator:'Rekha Suresh',hub:'Madurai Hub',applied:'28 Dec 2023',sla:'Biz Approved'},
+];
+
+function badge(st){const m={'BRANCH_WIP':'bg-yellow-100 text-yellow-800','SCRUTINY_PENDING':'bg-blue-100 text-blue-800','DISPATCHED':'bg-cyan-100 text-cyan-800','HUB_INWARD':'bg-indigo-100 text-indigo-800','FI_INITIATED':'bg-purple-100 text-purple-800','FI_COMPLETED':'bg-violet-100 text-violet-800','FINAL_CHECK':'bg-orange-100 text-orange-800','DEVIATION_PENDING':'bg-pink-100 text-pink-800','CREDIT_REVIEW':'bg-rose-100 text-rose-800','IN_PRINCIPAL_APPROVED':'bg-green-100 text-green-800','READY_DISBURSEMENT':'bg-teal-100 text-teal-800','BUSINESS_APPROVED':'bg-emerald-100 text-emerald-800','CLOSED':'bg-slate-100 text-slate-700','DECLINED':'bg-red-100 text-red-800'};return '<span class="px-2 py-0.5 rounded-full text-xs font-semibold '+(m[st]||'bg-slate-100 text-slate-700')+'">'+st+'</span>'}
+function curr(n){return '₹'+n.toLocaleString('en-IN')}
+function slaColor(s){return s.includes('day')?'text-orange-600':'text-slate-500'}
+function cibilColor(n){return n>=750?'text-green-600':n>=700?'text-yellow-600':'text-red-600'}
+
+document.addEventListener('DOMContentLoaded',function(){
+  // Modal open/close
+  document.querySelectorAll('[data-modal-open]').forEach(function(b){b.addEventListener('click',function(){var id=b.getAttribute('data-modal-open');var el=document.getElementById(id);if(el)el.classList.add('open')})});
+  document.querySelectorAll('[data-modal-close]').forEach(function(b){b.addEventListener('click',function(){var id=b.getAttribute('data-modal-close');var el=document.getElementById(id);if(el)el.classList.remove('open')})});
+  document.querySelectorAll('.modal-overlay').forEach(function(o){o.addEventListener('click',function(e){if(e.target===o)o.classList.remove('open')})});
+  // Sidebar toggle
+  var toggleBtn=document.getElementById('sidebarToggle');if(toggleBtn){toggleBtn.addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('hidden')})}
+  // Tab system
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.addEventListener('click',function(){var g=b.getAttribute('data-tab-group');var t=b.getAttribute('data-tab');document.querySelectorAll('[data-tab-group="'+g+'"].tab-btn').forEach(function(x){x.classList.remove('active')});b.classList.add('active');document.querySelectorAll('[data-tab-group="'+g+'"][data-tab-content]').forEach(function(x){x.style.display=x.getAttribute('data-tab-content')===t?'':'none'})})});
+  // Activate first tab in each group
+  var groups={};document.querySelectorAll('.tab-btn').forEach(function(b){var g=b.getAttribute('data-tab-group');if(!groups[g]){groups[g]=true;b.click()}});
+  // Notification bell
+  var bell=document.getElementById('notifBell');var panel=document.getElementById('notifPanel');if(bell&&panel){bell.addEventListener('click',function(e){e.stopPropagation();panel.classList.toggle('hidden')});document.addEventListener('click',function(){if(panel)panel.classList.add('hidden')})}
+  // Profile dropdown
+  var prof=document.getElementById('profileBtn');var pdrop=document.getElementById('profileDrop');if(prof&&pdrop){prof.addEventListener('click',function(e){e.stopPropagation();pdrop.classList.toggle('hidden')});document.addEventListener('click',function(){if(pdrop)pdrop.classList.add('hidden')})}
+});
+</script></body></html>

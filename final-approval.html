@@ -1,0 +1,156 @@
+<!DOCTYPE html><html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Final Approval Authority — MCF LOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;font-size:13px;color:#1e293b}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:#f1f5f9}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+.card{background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.stat-card{background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.kpi-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.los-table{border-collapse:collapse;font-size:12px;width:100%}
+.los-table th{background:#f8fafc;color:#475569;font-weight:600;padding:10px 12px;text-align:left;border-bottom:2px solid #e2e8f0;white-space:nowrap}
+.los-table td{padding:10px 12px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+.los-table tbody tr:hover{background:#f8fafc;cursor:pointer}
+.form-label{display:block;font-size:11px;font-weight:600;color:#64748b;margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
+.form-input{width:100%;border:1px solid #e2e8f0;border-radius:8px;padding:8px 12px;font-size:13px;outline:none;transition:border .2s;background:#fff}
+.form-input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.1)}
+.form-select{width:100%;border:1px solid #e2e8f0;border-radius:8px;padding:8px 12px;font-size:13px;outline:none;background:#fff;cursor:pointer}
+.btn-primary{background:#1d4ed8;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .2s;text-decoration:none}
+.btn-primary:hover{background:#1e40af}
+.btn-outline{background:#fff;color:#374151;border:1px solid #d1d5db;border-radius:8px;padding:8px 16px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .2s;text-decoration:none}
+.btn-outline:hover{background:#f9fafb;border-color:#9ca3af}
+.btn-danger{background:#dc2626;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn-danger:hover{background:#b91c1c}
+.btn-success{background:#16a34a;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn-warning{background:#d97706;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn-sm{padding:5px 10px;font-size:11px;border-radius:6px}
+.tab-btn{padding:8px 16px;border:none;background:none;color:#64748b;font-size:12px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s}
+.tab-btn.active{color:#1d4ed8;border-bottom-color:#1d4ed8}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal-box{background:#fff;border-radius:16px;width:min(700px,95vw);max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.chip{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.chip-green{background:#dcfce7;color:#166534}
+.chip-blue{background:#dbeafe;color:#1e40af}
+.chip-red{background:#fee2e2;color:#991b1b}
+.chip-yellow{background:#fef9c3;color:#854d0e}
+.chip-purple{background:#f3e8ff;color:#6b21a8}
+.chip-orange{background:#ffedd5;color:#9a3412}
+.chip-slate{background:#f1f5f9;color:#475569}
+.chip-cyan{background:#cffafe;color:#155e75}
+.chip-teal{background:#ccfbf1;color:#134e4a}
+@media(max-width:768px){#sidebar{position:fixed;z-index:100;height:100vh;transform:translateX(-100%)}.sidebar-open #sidebar{transform:translateX(0)}}
+</style></head><body class="bg-slate-100"><div class="flex h-screen overflow-hidden"><aside id="sidebar" class="w-60 flex-shrink-0 bg-slate-900 flex flex-col h-screen">
+  <div class="px-5 py-4 border-b border-slate-700">
+    <div class="font-black text-white text-base tracking-tight">MCF LOS</div>
+    <div class="text-slate-400 text-xs mt-0.5">Muthoot Pappachan Chits</div>
+  </div>
+  <div class="px-3 py-3 border-b border-slate-700">
+    <div class="px-3 py-1.5 bg-slate-800 rounded-lg">
+      <div class="text-slate-400 text-xs">Logged in as</div>
+      <div class="text-white text-xs font-semibold mt-0.5">Final Approval Authority</div>
+    </div>
+  </div>
+  <nav class="flex-1 overflow-y-auto px-3 py-3 space-y-0.5"><a href="final-approval.html" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-all bg-blue-600 text-white">📊 Dashboard</a><a href="final-approval.html" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-all text-slate-300 hover:bg-slate-700 hover:text-white">💰 High Value Cases</a><a href="reports.html" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-all text-slate-300 hover:bg-slate-700 hover:text-white">📈 Reports</a></nav>
+  <div class="px-4 py-3 border-t border-slate-700">
+    <a href="index.html" class="flex items-center gap-2 text-slate-400 hover:text-white text-xs transition">🔓 Logout</a>
+  </div>
+</aside><div class="flex-1 flex flex-col min-w-0 overflow-hidden"><header class="bg-white border-b border-slate-200 px-6 py-3 flex items-center gap-4 flex-shrink-0 sticky top-0 z-40">
+  <button id="sidebarToggle" class="lg:hidden p-1 rounded text-slate-500 hover:bg-slate-100">☰</button>
+  <div class="flex-1">
+    <div class="font-bold text-slate-800 text-base">Final Approval Authority</div>
+    <div class="text-slate-400 text-xs mt-0.5">Home › Final Approval</div>
+  </div>
+  <div class="flex items-center gap-3">
+    <div class="relative hidden md:block">
+      <input class="pl-8 pr-3 py-1.5 text-xs bg-slate-100 border border-slate-200 rounded-lg w-48 outline-none focus:ring-2 focus:ring-blue-500" placeholder="Search cases...">
+      <span class="absolute left-2.5 top-2 text-slate-400 text-xs">🔍</span>
+    </div>
+    <button id="notifBell" class="relative p-2 rounded-lg hover:bg-slate-100">
+      <span class="text-lg">🔔</span>
+      <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+    </button>
+    <div id="notifPanel" class="hidden absolute top-14 right-4 w-80 bg-white border border-slate-200 rounded-xl shadow-xl z-50 p-3">
+      <div class="font-semibold text-slate-700 mb-2 text-sm">Notifications</div>
+      <div class="space-y-2 text-xs">
+        <div class="p-2 bg-red-50 rounded-lg text-red-700">⚠️ SLA breach — MCF-2024-001816 overdue</div>
+        <div class="p-2 bg-blue-50 rounded-lg text-blue-700">📋 New case MCF-2024-001842 assigned</div>
+        <div class="p-2 bg-green-50 rounded-lg text-green-700">✅ MCF-2024-001808 disbursed successfully</div>
+      </div>
+    </div>
+    <div class="relative">
+      <button id="profileBtn" class="flex items-center gap-2 p-1.5 rounded-lg hover:bg-slate-100">
+        <div class="w-7 h-7 bg-blue-600 rounded-full flex items-center justify-center text-white text-xs font-bold">PR</div>
+        <span class="text-xs font-medium hidden md:block">Profile</span>
+      </button>
+      <div id="profileDrop" class="hidden absolute right-0 top-10 w-40 bg-white border border-slate-200 rounded-xl shadow-lg z-50 py-1">
+        <a href="admin-settings.html" class="block px-3 py-2 text-xs hover:bg-slate-50">⚙️ Settings</a>
+        <a href="index.html" class="block px-3 py-2 text-xs hover:bg-slate-50 text-red-600">🔓 Logout</a>
+      </div>
+    </div>
+  </div>
+</header><main class="flex-1 overflow-y-auto p-6"><div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+<div class="stat-card p-4 flex items-start gap-3"><div class="kpi-icon bg-purple-50 text-purple-600">⭐</div><div><div class="text-slate-500 text-xs">Special Cases</div><div class="text-slate-800 text-2xl font-bold mt-0.5">4</div><div class="text-slate-400 text-xs">High-value/deviation</div></div></div><div class="stat-card p-4 flex items-start gap-3"><div class="kpi-icon bg-orange-50 text-orange-600">⚡</div><div><div class="text-slate-500 text-xs">Deviation Cases</div><div class="text-slate-800 text-2xl font-bold mt-0.5">7</div><div class="text-slate-400 text-xs">Escalated deviations</div></div></div><div class="stat-card p-4 flex items-start gap-3"><div class="kpi-icon bg-red-50 text-red-600">⬆️</div><div><div class="text-slate-500 text-xs">Escalated</div><div class="text-slate-800 text-2xl font-bold mt-0.5">3</div><div class="text-slate-400 text-xs">From Credit Head</div></div></div><div class="stat-card p-4 flex items-start gap-3"><div class="kpi-icon bg-green-50 text-green-600">✅</div><div><div class="text-slate-500 text-xs">Approved This Week</div><div class="text-slate-800 text-2xl font-bold mt-0.5">22</div><div class="text-slate-400 text-xs">Total decisions</div></div></div>
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <div class="lg:col-span-2 space-y-4"><div class="card"><div class="flex items-center justify-between px-5 py-4 border-b border-slate-100"><div><div class="font-semibold text-slate-800">Case Queue</div><div class="text-xs text-slate-400">Pending action</div></div><div class="flex gap-2"><select class="text-xs border border-slate-200 rounded-lg px-2 py-1.5"><option>All</option><option>High Priority</option></select><button class="btn-outline text-xs px-3 py-1.5">Export</button></div></div><div class="overflow-x-auto"><table class="los-table w-full"><thead><tr><th>Case ID</th><th>Customer</th><th>Branch</th><th>Security</th><th>FL</th><th>CIBIL</th><th>Status</th><th>TAT</th><th>SLA</th><th>Action</th></tr></thead><tbody id="faCaseTable"></tbody></table></div></div>
+      <div class="card p-5">
+        <div class="font-semibold text-slate-800 mb-3">Escalation Summary</div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-purple-50 border border-purple-100 rounded-xl p-3"><div class="text-xs text-purple-600 font-semibold">High-Value Case</div><div class="text-slate-800 font-bold text-sm mt-1">₹12,00,000 FL</div><div class="text-xs text-slate-500">Balasubramanian K · Demat NCD + Gold</div></div>
+          <div class="bg-orange-50 border border-orange-100 rounded-xl p-3"><div class="text-xs text-orange-600 font-semibold">Double Deviation</div><div class="text-slate-800 font-bold text-sm mt-1">CIBIL + Income</div><div class="text-xs text-slate-500">Referred by Credit Head</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="space-y-4"><div class="card p-5"><div class="font-semibold text-slate-800 mb-3">Decision Panel</div><div class="space-y-3"><div><label class="form-label">Case ID</label><input class="form-input" value="MCF-2024-004524" readonly></div><div><label class="form-label">Decision</label><select class="form-select"><option>-- Select Decision --</option><option>Approve</option><option>Reject</option><option>Revert</option></select></div><div><label class="form-label">Remarks</label><textarea class="form-input" rows="3" placeholder="Enter remarks..."></textarea></div><div class="flex flex-col gap-2 pt-2"><button class="w-full btn-success py-2" onclick="alert('Final Approval Granted! Case moves to Business Approval.')">✅ Approve</button><button class="w-full btn-danger py-2" onclick="alert('Case Rejected at Final Authority level. Permanent decline recorded.')">❌ Reject</button><button class="w-full btn-warning py-2" onclick="alert('Case reverted!')">↩️ Revert</button></div></div></div>
+      <div class="card p-5">
+        <div class="font-semibold text-slate-800 mb-3">Escalation Analysis</div>
+        <div class="space-y-2 text-xs">
+          <div class="flex justify-between p-2 bg-red-50 rounded-lg"><span class="text-slate-600">MCF-2024-004530</span><span class="text-red-700 font-semibold">High Value ⭐</span></div>
+          <div class="flex justify-between p-2 bg-orange-50 rounded-lg"><span class="text-slate-600">MCF-2024-004525</span><span class="text-orange-700 font-semibold">Deviation ⚡</span></div>
+          <div class="flex justify-between p-2 bg-purple-50 rounded-lg"><span class="text-slate-600">MCF-2024-004517</span><span class="text-purple-700 font-semibold">RM Referred</span></div>
+        </div>
+      </div>
+    </div>
+  </div></main></div></div><script>
+const CASES = [
+  {id:'MCF-2024-001842',applicant:'Mr. Ramesh Gopalakrishnan',mobile:'98401-11111',dob:'15 May 1978',address:'14, Anna Nagar 4th St, Chennai',pan:'RXXXG5678K',aadhaar:'4321 8765 1234',income:45000,obligations:8000,security:'Gold Ornaments',amount:850000,tenure:36,branch:'Chennai HO',status:'BRANCH_WIP',cibil:748,ltv:75,weight:'98g @ 22K',mktVal:607600,guarantor:'Mrs. Savithri Ramesh',initiator:'Priya Ramachandran',hub:'Chennai Hub',applied:'16 Jan 2024',sla:'1 day'},
+  {id:'MCF-2024-001841',applicant:'Mrs. Kavitha Subramanian',mobile:'98401-22222',dob:'3 Aug 1985',address:'7, Besant Nagar, Chennai',pan:'KXXXS1234P',aadhaar:'5432 8765 2345',income:32000,obligations:5000,security:'LIC Policy',amount:325000,tenure:24,branch:'Chennai HO',status:'SCRUTINY_PENDING',cibil:712,ltv:85,weight:'Surrender Val: 3.8L',mktVal:380000,guarantor:'Mr. P Subramanian',initiator:'Rekha Suresh',hub:'Chennai Hub',applied:'15 Jan 2024',sla:'Dispatched'},
+  {id:'MCF-2024-001839',applicant:'Mr. Pradeep Natarajan',mobile:'98401-33333',dob:'22 Dec 1980',address:'5, T Nagar, Chennai',pan:'PXXXN9012Q',aadhaar:'6543 9876 3456',income:58000,obligations:12000,security:'Gold Ornaments',amount:1200000,tenure:48,branch:'Trichy Main',status:'HUB_INWARD',cibil:765,ltv:75,weight:'165g @ 22K',mktVal:1023000,guarantor:'Mrs. Geeta Natarajan',initiator:'Manoj Thangavel',hub:'Trichy Hub',applied:'14 Jan 2024',sla:'At Hub'},
+  {id:'MCF-2024-001835',applicant:'Mr. Arun Kumar Pillai',mobile:'98401-44444',dob:'10 Feb 1975',address:'22, Gandhi Nagar, Trichy',pan:'AXXXP3456R',aadhaar:'7654 1234 4567',income:75000,obligations:15000,security:'Fixed Deposit',amount:1500000,tenure:60,branch:'Trichy Main',status:'FI_INITIATED',cibil:801,ltv:90,weight:'FD: HDFC 18L',mktVal:1800000,guarantor:'Mr. Vijay Pillai',initiator:'Manoj Thangavel',hub:'Trichy Hub',applied:'12 Jan 2024',sla:'FI Due 19 Jan'},
+  {id:'MCF-2024-001829',applicant:'Ms. Meena Devi Krishnan',mobile:'98401-55555',dob:'7 Jul 1990',address:'3, Maraimalai Nagar, Coimbatore',pan:'MXXXK7890S',aadhaar:'8765 2345 5678',income:28000,obligations:3500,security:'Chit Passbook',amount:200000,tenure:18,branch:'Coimbatore North',status:'BRANCH_WIP',cibil:680,ltv:80,weight:'MPC Chit 2.5L',mktVal:250000,guarantor:'Mr. Rajan K',initiator:'Sundar Muthusamy',hub:'Coimbatore Hub',applied:'13 Jan 2024',sla:'2 days left'},
+  {id:'MCF-2024-001820',applicant:'Mr. Suresh Lakshminarayan',mobile:'98401-66666',dob:'18 Mar 1968',address:'9, Race Course Rd, Coimbatore',pan:'SXXXL2345T',aadhaar:'9876 3456 6789',income:120000,obligations:25000,security:'Bank Guarantee',amount:5000000,tenure:36,branch:'Coimbatore North',status:'CREDIT_REVIEW',cibil:822,ltv:100,weight:'ICICI Bank BG',mktVal:5000000,guarantor:'M/s. Suresh Enterprises',initiator:'Sundar Muthusamy',hub:'Coimbatore Hub',applied:'10 Jan 2024',sla:'With RA'},
+  {id:'MCF-2024-001815',applicant:'Mrs. Lakshmi Meenakshisundaram',mobile:'98401-77777',dob:'25 Nov 1972',address:'18, West Masi St, Madurai',pan:'LXXXM8901U',aadhaar:'1234 4567 7890',income:95000,obligations:20000,security:'Mortgage',amount:7500000,tenure:84,branch:'Madurai Central',status:'IN_PRINCIPAL_APPROVED',cibil:789,ltv:60,weight:'Res. Property: Madurai',mktVal:12500000,guarantor:'Mr. K Meenakshisundaram',initiator:'Rekha Suresh',hub:'Madurai Hub',applied:'8 Jan 2024',sla:'Approved'},
+  {id:'MCF-2024-001808',applicant:'Mr. Karthikeyan Natarajan',mobile:'98401-88888',dob:'12 Sep 1983',address:'6, Nehru St, Salem',pan:'KXXXN5678V',aadhaar:'2345 5678 8901',income:38000,obligations:6000,security:'Gold Ornaments',amount:450000,tenure:24,branch:'Salem Branch',status:'CLOSED',cibil:734,ltv:75,weight:'58g @ 22K',mktVal:359600,guarantor:'Mrs. Bharathi K',initiator:'Anitha Selvam',hub:'Chennai Hub',applied:'5 Jan 2024',sla:'Disbursed'},
+  {id:'MCF-2024-001800',applicant:'Mr. Pandiarajan Murugesan',mobile:'98401-99999',dob:'30 Jun 1977',address:'11, Bharathiar St, Erode',pan:'PXXXM9012W',aadhaar:'3456 6789 9012',income:52000,obligations:10000,security:'Demat Shares',amount:800000,tenure:36,branch:'Erode Branch',status:'READY_DISBURSEMENT',cibil:756,ltv:60,weight:'HDFC: 1200 shs',mktVal:1333333,guarantor:'Ms. Selvi M',initiator:'Vijay Narayanan',hub:'Chennai Hub',applied:'2 Jan 2024',sla:'UTR Pending'},
+  {id:'MCF-2024-001795',applicant:'Mrs. Usha Rangarajan',mobile:'98402-11111',dob:'14 Apr 1969',address:'24, Raja St, Madurai',pan:'UXXXR6789X',aadhaar:'4567 7890 0123',income:85000,obligations:18000,security:'Mortgage',amount:8000000,tenure:120,branch:'Madurai Central',status:'BUSINESS_APPROVED',cibil:810,ltv:55,weight:'Com. Property: Madurai',mktVal:14545455,guarantor:'Mr. Rangan U',initiator:'Rekha Suresh',hub:'Madurai Hub',applied:'28 Dec 2023',sla:'Biz Approved'},
+];
+
+function badge(st){const m={'BRANCH_WIP':'bg-yellow-100 text-yellow-800','SCRUTINY_PENDING':'bg-blue-100 text-blue-800','DISPATCHED':'bg-cyan-100 text-cyan-800','HUB_INWARD':'bg-indigo-100 text-indigo-800','FI_INITIATED':'bg-purple-100 text-purple-800','FI_COMPLETED':'bg-violet-100 text-violet-800','FINAL_CHECK':'bg-orange-100 text-orange-800','DEVIATION_PENDING':'bg-pink-100 text-pink-800','CREDIT_REVIEW':'bg-rose-100 text-rose-800','IN_PRINCIPAL_APPROVED':'bg-green-100 text-green-800','READY_DISBURSEMENT':'bg-teal-100 text-teal-800','BUSINESS_APPROVED':'bg-emerald-100 text-emerald-800','CLOSED':'bg-slate-100 text-slate-700','DECLINED':'bg-red-100 text-red-800'};return '<span class="px-2 py-0.5 rounded-full text-xs font-semibold '+(m[st]||'bg-slate-100 text-slate-700')+'">'+st+'</span>'}
+function curr(n){return '₹'+n.toLocaleString('en-IN')}
+function slaColor(s){return s.includes('day')?'text-orange-600':'text-slate-500'}
+function cibilColor(n){return n>=750?'text-green-600':n>=700?'text-yellow-600':'text-red-600'}
+
+document.addEventListener('DOMContentLoaded',function(){
+  // Modal open/close
+  document.querySelectorAll('[data-modal-open]').forEach(function(b){b.addEventListener('click',function(){var id=b.getAttribute('data-modal-open');var el=document.getElementById(id);if(el)el.classList.add('open')})});
+  document.querySelectorAll('[data-modal-close]').forEach(function(b){b.addEventListener('click',function(){var id=b.getAttribute('data-modal-close');var el=document.getElementById(id);if(el)el.classList.remove('open')})});
+  document.querySelectorAll('.modal-overlay').forEach(function(o){o.addEventListener('click',function(e){if(e.target===o)o.classList.remove('open')})});
+  // Sidebar toggle
+  var toggleBtn=document.getElementById('sidebarToggle');if(toggleBtn){toggleBtn.addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('hidden')})}
+  // Tab system
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.addEventListener('click',function(){var g=b.getAttribute('data-tab-group');var t=b.getAttribute('data-tab');document.querySelectorAll('[data-tab-group="'+g+'"].tab-btn').forEach(function(x){x.classList.remove('active')});b.classList.add('active');document.querySelectorAll('[data-tab-group="'+g+'"][data-tab-content]').forEach(function(x){x.style.display=x.getAttribute('data-tab-content')===t?'':'none'})})});
+  // Activate first tab in each group
+  var groups={};document.querySelectorAll('.tab-btn').forEach(function(b){var g=b.getAttribute('data-tab-group');if(!groups[g]){groups[g]=true;b.click()}});
+  // Notification bell
+  var bell=document.getElementById('notifBell');var panel=document.getElementById('notifPanel');if(bell&&panel){bell.addEventListener('click',function(e){e.stopPropagation();panel.classList.toggle('hidden')});document.addEventListener('click',function(){if(panel)panel.classList.add('hidden')})}
+  // Profile dropdown
+  var prof=document.getElementById('profileBtn');var pdrop=document.getElementById('profileDrop');if(prof&&pdrop){prof.addEventListener('click',function(e){e.stopPropagation();pdrop.classList.toggle('hidden')});document.addEventListener('click',function(){if(pdrop)pdrop.classList.add('hidden')})}
+});
+</script></body></html>

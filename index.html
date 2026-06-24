@@ -1,0 +1,139 @@
+<!DOCTYPE html><html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MCF LOS — Login — MCF LOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;font-size:13px;color:#1e293b}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:#f1f5f9}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+.card{background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.stat-card{background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.kpi-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.los-table{border-collapse:collapse;font-size:12px;width:100%}
+.los-table th{background:#f8fafc;color:#475569;font-weight:600;padding:10px 12px;text-align:left;border-bottom:2px solid #e2e8f0;white-space:nowrap}
+.los-table td{padding:10px 12px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+.los-table tbody tr:hover{background:#f8fafc;cursor:pointer}
+.form-label{display:block;font-size:11px;font-weight:600;color:#64748b;margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
+.form-input{width:100%;border:1px solid #e2e8f0;border-radius:8px;padding:8px 12px;font-size:13px;outline:none;transition:border .2s;background:#fff}
+.form-input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.1)}
+.form-select{width:100%;border:1px solid #e2e8f0;border-radius:8px;padding:8px 12px;font-size:13px;outline:none;background:#fff;cursor:pointer}
+.btn-primary{background:#1d4ed8;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .2s;text-decoration:none}
+.btn-primary:hover{background:#1e40af}
+.btn-outline{background:#fff;color:#374151;border:1px solid #d1d5db;border-radius:8px;padding:8px 16px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .2s;text-decoration:none}
+.btn-outline:hover{background:#f9fafb;border-color:#9ca3af}
+.btn-danger{background:#dc2626;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn-danger:hover{background:#b91c1c}
+.btn-success{background:#16a34a;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn-warning{background:#d97706;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn-sm{padding:5px 10px;font-size:11px;border-radius:6px}
+.tab-btn{padding:8px 16px;border:none;background:none;color:#64748b;font-size:12px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s}
+.tab-btn.active{color:#1d4ed8;border-bottom-color:#1d4ed8}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal-box{background:#fff;border-radius:16px;width:min(700px,95vw);max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.chip{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.chip-green{background:#dcfce7;color:#166534}
+.chip-blue{background:#dbeafe;color:#1e40af}
+.chip-red{background:#fee2e2;color:#991b1b}
+.chip-yellow{background:#fef9c3;color:#854d0e}
+.chip-purple{background:#f3e8ff;color:#6b21a8}
+.chip-orange{background:#ffedd5;color:#9a3412}
+.chip-slate{background:#f1f5f9;color:#475569}
+.chip-cyan{background:#cffafe;color:#155e75}
+.chip-teal{background:#ccfbf1;color:#134e4a}
+@media(max-width:768px){#sidebar{position:fixed;z-index:100;height:100vh;transform:translateX(-100%)}.sidebar-open #sidebar{transform:translateX(0)}}
+</style></head>
+<body class="min-h-screen bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 flex items-center justify-center p-4">
+<div class="w-full max-w-4xl">
+  <!-- Header -->
+  <div class="text-center mb-8">
+    <div class="inline-flex items-center justify-center w-16 h-16 bg-blue-600 rounded-2xl mb-4 text-3xl">🏦</div>
+    <h1 class="text-white font-black text-3xl tracking-tight">MCF Loan Origination System</h1>
+    <p class="text-slate-400 mt-2">Muthoot Pappachan Chits (India) Pvt Ltd</p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <!-- Login form -->
+    <div class="bg-white rounded-2xl p-8 shadow-2xl">
+      <h2 class="font-bold text-slate-800 text-lg mb-6">Sign In to LOS Portal</h2>
+      <div class="space-y-4">
+        <div>
+          <label class="form-label">Employee ID / Username</label>
+          <input class="form-input" id="loginUser" value="EMP-1001" placeholder="Employee ID">
+        </div>
+        <div>
+          <label class="form-label">Password</label>
+          <input class="form-input" type="password" value="••••••••" placeholder="Password">
+        </div>
+        <div>
+          <label class="form-label">Login As</label>
+          <select class="form-select" id="roleSelect" onchange="updateLoginHint()">
+            <option value="admin-dashboard.html">System Admin</option>
+            <option value="branch-initiator-dashboard.html">Branch Initiator</option>
+            <option value="branch-scrutinizer-dashboard.html">Branch Scrutinizer</option>
+            <option value="credit-hub-dashboard.html">Credit Hub Controller</option>
+            <option value="field-investigator-mobile.html">Field Investigator</option>
+            <option value="credit-final-checker.html">Credit Final Checker</option>
+            <option value="deviation-authority.html">Deviation Authority</option>
+            <option value="recommending-authority.html">Recommending Authority</option>
+            <option value="credit-head.html">Credit Head</option>
+            <option value="final-approval.html">Final Approval Authority</option>
+            <option value="business-approval.html">Business Approver</option>
+            <option value="disbursement.html">Disbursement Team</option>
+          </select>
+        </div>
+        <div id="loginHint" class="p-3 bg-blue-50 rounded-lg text-xs text-blue-700">
+          <b>Admin Portal:</b> Full system access — user management, configuration, audit logs, all reports.
+        </div>
+        <button onclick="doLogin()" class="btn-primary w-full justify-center py-3 text-sm mt-2">
+          Sign In →
+        </button>
+        <div class="text-center text-xs text-slate-400 mt-2">
+          Forgot password? Contact System Admin.
+        </div>
+      </div>
+    </div>
+
+    <!-- Role quick access -->
+    <div class="space-y-3">
+      <div class="text-white font-semibold text-sm mb-1 opacity-70">Quick Demo Access by Role</div>
+      <div class="grid grid-cols-1 gap-2">
+<a href="admin-dashboard.html" class="flex items-center gap-3 p-3 bg-white/10 hover:bg-white/20 rounded-xl text-white text-sm font-medium transition-all"><span class="text-lg">⚙️</span><span>System Admin</span><span class="ml-auto text-white/50">→</span></a><a href="branch-initiator-dashboard.html" class="flex items-center gap-3 p-3 bg-white/10 hover:bg-white/20 rounded-xl text-white text-sm font-medium transition-all"><span class="text-lg">📝</span><span>Branch Initiator</span><span class="ml-auto text-white/50">→</span></a><a href="branch-scrutinizer-dashboard.html" class="flex items-center gap-3 p-3 bg-white/10 hover:bg-white/20 rounded-xl text-white text-sm font-medium transition-all"><span class="text-lg">🔍</span><span>Branch Scrutinizer</span><span class="ml-auto text-white/50">→</span></a><a href="credit-hub-dashboard.html" class="flex items-center gap-3 p-3 bg-white/10 hover:bg-white/20 rounded-xl text-white text-sm font-medium transition-all"><span class="text-lg">🏦</span><span>Credit Hub Controller</span><span class="ml-auto text-white/50">→</span></a><a href="field-investigator-mobile.html" class="flex items-center gap-3 p-3 bg-white/10 hover:bg-white/20 rounded-xl text-white text-sm font-medium transition-all"><span class="text-lg">📍</span><span>Field Investigator</span><span class="ml-auto text-white/50">→</span></a><a href="credit-final-checker.html" class="flex items-center gap-3 p-3 bg-white/10 hover:bg-white/20 rounded-xl text-white text-sm font-medium transition-all"><span class="text-lg">✔️</span><span>Credit Final Checker</span><span class="ml-auto text-white/50">→</span></a><a href="deviation-authority.html" class="flex items-center gap-3 p-3 bg-white/10 hover:bg-white/20 rounded-xl text-white text-sm font-medium transition-all"><span class="text-lg">⚡</span><span>Deviation Authority</span><span class="ml-auto text-white/50">→</span></a><a href="recommending-authority.html" class="flex items-center gap-3 p-3 bg-white/10 hover:bg-white/20 rounded-xl text-white text-sm font-medium transition-all"><span class="text-lg">📋</span><span>Recommending Authority</span><span class="ml-auto text-white/50">→</span></a><a href="credit-head.html" class="flex items-center gap-3 p-3 bg-white/10 hover:bg-white/20 rounded-xl text-white text-sm font-medium transition-all"><span class="text-lg">💼</span><span>Credit Head</span><span class="ml-auto text-white/50">→</span></a><a href="final-approval.html" class="flex items-center gap-3 p-3 bg-white/10 hover:bg-white/20 rounded-xl text-white text-sm font-medium transition-all"><span class="text-lg">🏅</span><span>Final Approval Authority</span><span class="ml-auto text-white/50">→</span></a><a href="business-approval.html" class="flex items-center gap-3 p-3 bg-white/10 hover:bg-white/20 rounded-xl text-white text-sm font-medium transition-all"><span class="text-lg">📊</span><span>Business Approver</span><span class="ml-auto text-white/50">→</span></a><a href="disbursement.html" class="flex items-center gap-3 p-3 bg-white/10 hover:bg-white/20 rounded-xl text-white text-sm font-medium transition-all"><span class="text-lg">💸</span><span>Disbursement Team</span><span class="ml-auto text-white/50">→</span></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-center mt-6 text-slate-500 text-xs">
+    MCF LOS v2.0 · Muthoot Pappachan Chits (India) Pvt Ltd · Confidential Prototype
+  </div>
+</div>
+
+<script>
+const HINTS = {
+  'admin-dashboard.html': '<b>Admin Portal:</b> Full system access — user management, configuration, audit logs, all reports.',
+  'branch-initiator-dashboard.html': '<b>Branch Initiator:</b> Create applications, security selection, document upload, CIBIL check, scorecard & submit.',
+  'branch-scrutinizer-dashboard.html': '<b>Branch Scrutinizer:</b> Physical document verification, discrepancy management, dispatch to credit hub.',
+  'credit-hub-dashboard.html': '<b>Credit Hub Controller:</b> Inward cases, document verification, security assessment, FI assignment.',
+  'field-investigator-mobile.html': '<b>Field Investigator:</b> Assigned cases, geo-tagged visit, photo evidence, FI report submission.',
+  'credit-final-checker.html': '<b>Credit Final Checker:</b> CAM preparation, risk review, compliance check, forward to Recommending Authority.',
+  'deviation-authority.html': '<b>Deviation Authority:</b> Policy deviation review, approve/reject deviations per deviation matrix.',
+  'recommending-authority.html': '<b>Recommending Authority:</b> Case risk review, credit recommendation, escalation to Credit Head.',
+  'credit-head.html': '<b>Credit Head:</b> Credit approval queue, in-principal approval, decline or escalate.',
+  'final-approval.html': '<b>Final Approval Authority:</b> High-value and deviation case final sign-off.',
+  'business-approval.html': '<b>Business Approver:</b> Final business sanction, approve for disbursement.',
+  'disbursement.html': '<b>Disbursement Team:</b> UTR generation, fund transfer, disbursement tracking.',
+};
+function updateLoginHint(){
+  var v = document.getElementById('roleSelect').value;
+  document.getElementById('loginHint').innerHTML = HINTS[v] || '';
+}
+function doLogin(){
+  var dest = document.getElementById('roleSelect').value;
+  window.location.href = dest;
+}
+</script>
+</body></html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Document Verification — MCF LOS</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+body{font-family:'Inter',sans-serif}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#1e293b}::-webkit-scrollbar-thumb{background:#475569;border-radius:3px}
+.card{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.04)}
+.stat-card{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);border:1px solid #f1f5f9}
+.kpi-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+table.los-table thead th{background:#f8fafc;color:#475569;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;border-bottom:1px solid #e2e8f0}
+table.los-table tbody td{padding:12px 14px;border-bottom:1px solid #f1f5f9;font-size:13px;color:#334155}
+table.los-table tbody tr:hover{background:#f8fafc}
+.form-label{font-size:12px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;display:block}
+.form-input{width:100%;border:1px solid #e2e8f0;border-radius:8px;padding:8px 12px;font-size:13px;color:#1e293b;background:#fff;transition:border-color .15s}
+.form-input:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.form-select{width:100%;border:1px solid #e2e8f0;border-radius:8px;padding:8px 12px;font-size:13px;color:#1e293b;background:#fff}
+.btn-primary{background:#2563eb;color:#fff;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:600;transition:background .15s;cursor:pointer;border:none}
+.btn-primary:hover{background:#1d4ed8}
+.btn-outline{background:#fff;color:#2563eb;border:1px solid #2563eb;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+.btn-danger{background:#dc2626;color:#fff;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none}
+.btn-success{background:#16a34a;color:#fff;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none}
+.btn-warning{background:#d97706;color:#fff;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none}
+.btn-sm{padding:5px 12px;font-size:12px}
+.tab-btn{white-space:nowrap}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.open{display:flex}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.chip-green{background:#dcfce7;color:#16a34a}
+.chip-red{background:#fee2e2;color:#dc2626}
+.chip-blue{background:#dbeafe;color:#1d4ed8}
+.chip-yellow{background:#fef9c3;color:#b45309}
+.chip-purple{background:#f3e8ff;color:#7c3aed}
+.chip-gray{background:#f1f5f9;color:#475569}
+.chip-orange{background:#ffedd5;color:#c2410c}
+.chip-teal{background:#ccfbf1;color:#0f766e}
+@media(max-width:768px){#sidebar{position:fixed;z-index:50;height:100vh;transition:transform .3s}}
+</style>
+</head><body class="bg-slate-100"><div class="flex h-screen overflow-hidden"><aside id="sidebar" class="w-64 bg-slate-900 flex flex-col h-screen sticky top-0 flex-shrink-0 -translate-x-full md:translate-x-0 transition-transform duration-300 z-50">
+  <div class="h-16 flex items-center px-6 border-b border-slate-800 flex-shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-sm">M</div>
+      <div><div class="text-white font-semibold text-sm leading-none">MCF LOS</div><div class="text-slate-500 text-xs mt-0.5">Muthoot Pappachan</div></div>
+    </div>
+  </div>
+  <div class="px-4 py-3 border-b border-slate-800 flex-shrink-0">
+    <div class="bg-slate-800 rounded-lg px-3 py-1.5 flex items-center gap-2">
+      <span class="text-slate-500 text-sm">🔍</span>
+      <input type="text" placeholder="Search cases..." class="bg-transparent text-slate-300 text-xs placeholder-slate-500 flex-1 focus:outline-none">
+    </div>
+  </div>
+  <div class="flex-1 overflow-y-auto py-3 px-3 space-y-0.5">
+    <div class="text-slate-600 text-xs font-semibold uppercase tracking-wider px-4 py-2">Credit Hub Controller</div>
+    <a href="credit-hub-dashboard.html" class="flex items-center gap-3 px-4 py-2.5 text-sm rounded-lg transition-all text-slate-400 hover:bg-slate-800 hover:text-slate-200"><span class="text-base w-5 text-center">📊</span><span>Dashboard</span></a>
+<a href="ch-inward.html" class="flex items-center gap-3 px-4 py-2.5 text-sm rounded-lg transition-all text-slate-400 hover:bg-slate-800 hover:text-slate-200"><span class="text-base w-5 text-center">📥</span><span>Inward Cases</span></a>
+<a href="ch-doc-verification.html" class="flex items-center gap-3 px-4 py-2.5 text-sm rounded-lg transition-all nav-active"><span class="text-base w-5 text-center">🔍</span><span>Document Verify</span></a>
+<a href="ch-security-assessment.html" class="flex items-center gap-3 px-4 py-2.5 text-sm rounded-lg transition-all text-slate-400 hover:bg-slate-800 hover:text-slate-200"><span class="text-base w-5 text-center">💎</span><span>Security Assessment</span></a>
+<a href="ch-fi-assignment.html" class="flex items-center gap-3 px-4 py-2.5 text-sm rounded-lg transition-all text-slate-400 hover:bg-slate-800 hover:text-slate-200"><span class="text-base w-5 text-center">📍</span><span>FI Assignment</span></a>
+<a href="deviation-authority.html" class="flex items-center gap-3 px-4 py-2.5 text-sm rounded-lg transition-all text-slate-400 hover:bg-slate-800 hover:text-slate-200"><span class="text-base w-5 text-center">⚡</span><span>Deviation Queue</span></a>
+<a href="reports.html" class="flex items-center gap-3 px-4 py-2.5 text-sm rounded-lg transition-all text-slate-400 hover:bg-slate-800 hover:text-slate-200"><span class="text-base w-5 text-center">📈</span><span>Reports</span></a>
+
+  </div>
+  <div class="px-4 py-4 border-t border-slate-800 flex-shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-xs font-bold">AK</div>
+      <div class="min-w-0"><div class="text-slate-200 text-xs font-semibold truncate">Arun Kumar S</div><div class="text-slate-500 text-xs truncate">Credit Hub Controller</div></div>
+      <a href="index.html" class="text-slate-500 hover:text-slate-300 text-sm ml-auto" title="Logout">⏻</a>
+    </div>
+  </div>
+</aside><div class="flex-1 flex flex-col min-w-0 overflow-hidden"><header class="h-16 bg-white border-b border-slate-200 flex items-center px-6 gap-4 sticky top-0 z-40 flex-shrink-0">
+  <button id="menuToggle" class="md:hidden text-slate-500 hover:text-slate-700 text-xl">☰</button>
+  <div class="flex-1"><h1 class="text-slate-800 font-semibold text-base leading-none">Hub Document Verification</h1><nav class="text-xs text-slate-400 mt-0.5">Home › Credit Hub › Document Verify</nav></div>
+  <div class="flex items-center gap-3">
+    <div class="hidden sm:flex items-center gap-2 bg-slate-100 rounded-lg px-3 py-2">
+      <span class="text-slate-400 text-sm">🔍</span>
+      <input type="text" placeholder="Case ID / Customer..." class="bg-transparent text-slate-700 text-xs placeholder-slate-400 w-40 focus:outline-none">
+    </div>
+    <div class="relative">
+      <button id="notifBtn" class="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-slate-200 relative">
+        <span>🔔</span><span class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full"></span>
+      </button>
+      <div id="notifPanel" class="hidden absolute right-0 top-11 w-72 bg-white rounded-xl shadow-xl border border-slate-200 z-50">
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between"><span class="font-semibold text-slate-800 text-sm">Notifications</span><span class="bg-red-100 text-red-700 text-xs font-semibold px-2 py-0.5 rounded-full">5 new</span></div>
+        <div class="divide-y divide-slate-100 max-h-56 overflow-y-auto">
+          <div class="px-4 py-3 hover:bg-slate-50"><div class="text-xs font-semibold text-slate-800">SLA Alert — MCF-2024-004522</div><div class="text-xs text-slate-400 mt-0.5">12 hours remaining for scrutiny</div></div>
+          <div class="px-4 py-3 hover:bg-slate-50"><div class="text-xs font-semibold text-slate-800">FI Assigned — MCF-2024-004523</div><div class="text-xs text-slate-400 mt-0.5">FI Agent Ramesh K assigned</div></div>
+          <div class="px-4 py-3 hover:bg-slate-50"><div class="text-xs font-semibold text-slate-800">Deviation Raised — MCF-2024-004525</div><div class="text-xs text-slate-400 mt-0.5">CIBIL score 648, below threshold</div></div>
+        </div>
+        <div class="px-4 py-2 border-t text-center"><a href="reports.html" class="text-blue-600 text-xs font-medium">View all</a></div>
+      </div>
+    </div>
+    <div class="relative">
+      <button id="profileBtn" class="flex items-center gap-2 hover:bg-slate-100 rounded-lg px-2 py-1.5 transition-colors">
+        <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-xs font-bold">AK</div>
+        <div class="hidden sm:block text-left"><div class="text-xs font-semibold text-slate-800">Arun Kumar S</div><div class="text-xs text-slate-400">EMP-1042</div></div>
+        <span class="text-slate-400 text-xs">▾</span>
+      </button>
+      <div id="profilePanel" class="hidden absolute right-0 top-11 w-44 bg-white rounded-xl shadow-xl border border-slate-200 z-50 py-1">
+        <a href="admin-settings.html" class="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">👤 My Profile</a>
+        <a href="admin-settings.html" class="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">⚙️ Settings</a>
+        <div class="border-t border-slate-100 my-1"></div>
+        <a href="index.html" class="flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50">⏻ Logout</a>
+      </div>
+    </div>
+  </div>
+</header><main class="flex-1 overflow-y-auto p-6"><div class="card p-4 mb-4 flex items-center gap-4"><div class="flex-1"><div class="font-semibold">Case: MCF-2024-001831 — Ms. Vimala N</div><div class="text-sm text-slate-500">Gold Ornaments | Rs. 7,20,000 | Status: HUB_INWARD</div></div><div class="flex flex-wrap gap-2 mb-4"><input type="text" placeholder="🔍 Search..." class="form-input text-xs w-44" oninput="filterTable(this.value)"><select class="form-select text-xs w-36"><option>Case</option><option>MCF-2024-001831</option><option>MCF-2024-001826</option></select><button onclick="alert('Exported to Excel!')" class="btn-outline text-xs px-3 py-2">📥 Export</button><button onclick="alert('Exported to PDF!')" class="btn-outline text-xs px-3 py-2">📄 PDF</button></div></div><div class="grid grid-cols-3 gap-4 mb-4"><div class="stat-card p-4 flex items-start gap-3"><div class="kpi-icon bg-blue-50 text-blue-600">📋</div><div><div class="text-slate-500 text-xs font-medium">Total Docs</div><div class="text-slate-800 text-2xl font-bold mt-0.5">7</div><div class="text-slate-400 text-xs mt-0.5">In this packet</div></div></div><div class="stat-card p-4 flex items-start gap-3"><div class="kpi-icon bg-green-50 text-green-600">✅</div><div><div class="text-slate-500 text-xs font-medium">Verified</div><div class="text-slate-800 text-2xl font-bold mt-0.5">3</div><div class="text-slate-400 text-xs mt-0.5">Confirmed OK</div></div></div><div class="stat-card p-4 flex items-start gap-3"><div class="kpi-icon bg-red-50 text-red-600">⚠️</div><div><div class="text-slate-500 text-xs font-medium">Pending / Issues</div><div class="text-slate-800 text-2xl font-bold mt-0.5">4</div><div class="text-slate-400 text-xs mt-0.5">Need attention</div></div></div></div><div class="card"><div class="overflow-x-auto"><table class="los-table w-full"><thead><tr><th>Case ID</th><th>Doc Code</th><th>Document Name</th><th>Physical Status</th><th>Verification Status</th><th>Remarks</th><th>Actions</th></tr></thead><tbody><tr><td class="font-mono text-xs text-blue-700">MCF-2024-001831</td><td class="font-mono text-xs">MD-1</td><td class="text-xs font-medium">Membership Application Form</td><td><span class="chip chip-green">Present</span></td><td><span class="chip chip-slate">Verified</span></td><td class="text-xs text-slate-600">Signature matches</td><td class="flex gap-1"><button onclick="alert('Marking as verified...')" class="btn-success btn-sm text-xs">Verify</button><button onclick="alert('Discrepancy flagged!')" class="btn-warning btn-sm text-xs">Flag</button></td></tr><tr><td class="font-mono text-xs text-blue-700">MCF-2024-001831</td><td class="font-mono text-xs">MD-2</td><td class="text-xs font-medium">KYC Aadhaar</td><td><span class="chip chip-green">Present</span></td><td><span class="chip chip-slate">Verified</span></td><td class="text-xs text-slate-600">OCR match — 99.2%</td><td class="flex gap-1"><button onclick="alert('Marking as verified...')" class="btn-success btn-sm text-xs">Verify</button><button onclick="alert('Discrepancy flagged!')" class="btn-warning btn-sm text-xs">Flag</button></td></tr><tr><td class="font-mono text-xs text-blue-700">MCF-2024-001831</td><td class="font-mono text-xs">MD-3</td><td class="text-xs font-medium">KYC PAN</td><td><span class="chip chip-green">Present</span></td><td><span class="chip chip-slate">Verified</span></td><td class="text-xs text-slate-600">PAN valid — Active</td><td class="flex gap-1"><button onclick="alert('Marking as verified...')" class="btn-success btn-sm text-xs">Verify</button><button onclick="alert('Discrepancy flagged!')" class="btn-warning btn-sm text-xs">Flag</button></td></tr><tr><td class="font-mono text-xs text-blue-700">MCF-2024-001831</td><td class="font-mono text-xs">MD-6</td><td class="text-xs font-medium">Gold Valuation Certificate</td><td><span class="chip chip-green">Present</span></td><td><span class="chip chip-slate">Pending</span></td><td class="text-xs text-slate-600">Valuer stamp not clear</td><td class="flex gap-1"><button onclick="alert('Marking as verified...')" class="btn-success btn-sm text-xs">Verify</button><button onclick="alert('Discrepancy flagged!')" class="btn-warning btn-sm text-xs">Flag</button></td></tr><tr><td class="font-mono text-xs text-blue-700">MCF-2024-001831</td><td class="font-mono text-xs">MD-7</td><td class="text-xs font-medium">Gold Net Weight Report</td><td><span class="chip chip-green">Present</span></td><td><span class="chip chip-slate">Pending</span></td><td class="text-xs text-slate-600">Cross-verify with branch</td><td class="flex gap-1"><button onclick="alert('Marking as verified...')" class="btn-success btn-sm text-xs">Verify</button><button onclick="alert('Discrepancy flagged!')" class="btn-warning btn-sm text-xs">Flag</button></td></tr><tr><td class="font-mono text-xs text-blue-700">MCF-2024-001831</td><td class="font-mono text-xs">MD-4</td><td class="text-xs font-medium">Income Proof — Salary Slip</td><td><span class="chip chip-green">Present</span></td><td><span class="chip chip-slate">Verified</span></td><td class="text-xs text-slate-600">Last 3 months present</td><td class="flex gap-1"><button onclick="alert('Marking as verified...')" class="btn-success btn-sm text-xs">Verify</button><button onclick="alert('Discrepancy flagged!')" class="btn-warning btn-sm text-xs">Flag</button></td></tr><tr><td class="font-mono text-xs text-blue-700">MCF-2024-001831</td><td class="font-mono text-xs">PG-1</td><td class="text-xs font-medium">Bank Passbook</td><td><span class="chip chip-green">Missing</span></td><td><span class="chip chip-slate">Discrepancy</span></td><td class="text-xs text-slate-600">Not received in packet</td><td class="flex gap-1"><button onclick="alert('Marking as verified...')" class="btn-success btn-sm text-xs">Verify</button><button onclick="alert('Discrepancy flagged!')" class="btn-warning btn-sm text-xs">Flag</button></td></tr></tbody></table></div></div><div class="flex gap-3 mt-4"><button onclick="alert('All verified! Case moved to security assessment.')" class="btn-primary">Complete Verification → Security Assessment</button><button onclick="alert('Returned to branch!')" class="btn-danger">Return to Branch</button></div></main></div></div><script>
+const CASES=[
+  {id:'MCF-2024-004521',customer:'Subrahmanyam C',loyalty:'MPC/CF/54657',branch:'HO Chennai',kurie:'A4/53/2020',draw:'3',prize:325000,fl:470000,security:'Gold + LIC',status:'BRANCH_WIP',statusLabel:'Branch WIP',sc:'blue',initiator:'Priya R',tat:3,sla:45,cibil:742,assigned:'2024-01-15',stage:2,pendingDays:1449},
+  {id:'MCF-2024-004522',customer:'Babyshalini K',loyalty:'MPC/CF/24452',branch:'Vallalar Nagar',kurie:'A4/61/2021',draw:'2',prize:195000,fl:282000,security:'FD + Personal Surety',status:'SCRUTINY_PENDING',statusLabel:'Scrutiny Pending',sc:'yellow',initiator:'Manoj T',tat:5,sla:12,cibil:698,assigned:'2024-01-13',stage:3,pendingDays:1414},
+  {id:'MCF-2024-004523',customer:'Porselvi M',loyalty:'MPC/CF/64084',branch:'HO Tirunelveli',kurie:'D3/13/2023',draw:'4',prize:350000,fl:425000,security:'Mortgage',status:'FI_INITIATED',statusLabel:'FI In Progress',sc:'purple',initiator:'Rekha S',tat:8,sla:6,cibil:715,assigned:'2024-01-10',stage:5,pendingDays:329},
+  {id:'MCF-2024-004524',customer:'Rajendran V',loyalty:'MPC/CF/38291',branch:'Madurai Central',kurie:'B2/08/2022',draw:'1',prize:500000,fl:680000,security:'Gold + Chit Passbook',status:'CREDIT_REVIEW',statusLabel:'Credit Review',sc:'indigo',initiator:'Sundar M',tat:12,sla:24,cibil:761,assigned:'2024-01-08',stage:7,pendingDays:210},
+  {id:'MCF-2024-004525',customer:'Meenakshi A',loyalty:'MPC/CF/91023',branch:'Coimbatore North',kurie:'C1/19/2023',draw:'6',prize:275000,fl:395000,security:'LIC Policy',status:'DEVIATION_PENDING',statusLabel:'Deviation Pending',sc:'orange',initiator:'Kavitha R',tat:9,sla:18,cibil:648,assigned:'2024-01-09',stage:6,pendingDays:445},
+  {id:'MCF-2024-004526',customer:'Krishnamurthy T',loyalty:'MPC/CF/55610',branch:'Trichy Main',kurie:'E5/02/2023',draw:'3',prize:420000,fl:570000,security:'Mortgage + FD',status:'READY_DISBURSEMENT',statusLabel:'Ready for Disbursement',sc:'green',initiator:'Anand K',tat:18,sla:48,cibil:789,assigned:'2024-01-05',stage:10,pendingDays:560},
+  {id:'MCF-2024-004527',customer:'Saraswathy N',loyalty:'MPC/CF/72341',branch:'Salem Branch',kurie:'F7/11/2022',draw:'2',prize:180000,fl:260000,security:'Sub-Debt',status:'DECLINED',statusLabel:'Declined',sc:'red',initiator:'Priya R',tat:14,sla:0,cibil:582,assigned:'2024-01-03',stage:0,pendingDays:302},
+  {id:'MCF-2024-004528',customer:'Venkatesan P',loyalty:'MPC/CF/43219',branch:'Erode Branch',kurie:'G3/07/2023',draw:'5',prize:460000,fl:620000,security:'Gold + Bank Guarantee',status:'BUSINESS_APPROVED',statusLabel:'Business Approved',sc:'teal',initiator:'Manoj T',tat:22,sla:0,cibil:812,assigned:'2023-12-28',stage:11,pendingDays:780},
+  {id:'MCF-2024-004529',customer:'Lakshmi Priya R',loyalty:'MPC/CF/68440',branch:'Madurai East',kurie:'H1/05/2022',draw:'1',prize:310000,fl:440000,security:'LIC + FD',status:'HUB_INWARD',statusLabel:'Hub Inward',sc:'cyan',initiator:'Rekha S',tat:6,sla:30,cibil:726,assigned:'2024-01-12',stage:4,pendingDays:190},
+  {id:'MCF-2024-004530',customer:'Balasubramanian K',loyalty:'MPC/CF/29874',branch:'Pondicherry',kurie:'I9/14/2023',draw:'3',prize:590000,fl:780000,security:'Demat NCD + Gold',status:'IN_PRINCIPAL_APPROVED',statusLabel:'In-Principal Approved',sc:'emerald',initiator:'Sundar M',tat:20,sla:36,cibil:798,assigned:'2024-01-04',stage:9,pendingDays:420},
+];
+const BADGE_MAP={blue:'bg-blue-100 text-blue-800',yellow:'bg-yellow-100 text-yellow-800',purple:'bg-purple-100 text-purple-800',indigo:'bg-indigo-100 text-indigo-800',orange:'bg-orange-100 text-orange-800',green:'bg-green-100 text-green-800',red:'bg-red-100 text-red-800',teal:'bg-teal-100 text-teal-800',cyan:'bg-cyan-100 text-cyan-800',emerald:'bg-emerald-100 text-emerald-800',gray:'bg-gray-100 text-gray-700'};
+function badge(label,color){return `<span class="px-2 py-0.5 rounded-full text-xs font-semibold ${BADGE_MAP[color]||BADGE_MAP.gray}">${label}</span>`}
+function slaColor(h){return h<=12?'text-red-600 font-bold':h<=24?'text-yellow-600 font-semibold':'text-green-600'}
+function cibilColor(s){return s>=700?'text-green-700 font-bold':s>=650?'text-yellow-600 font-semibold':'text-red-600 font-bold'}
+function curr(n){return '₹'+Number(n).toLocaleString('en-IN')}
+function renderCases(tbId,cases){
+  const tb=document.getElementById(tbId);if(!tb)return;
+  tb.innerHTML=(cases||CASES).map(c=>`<tr>
+    <td><a href="case-details.html" class="text-blue-600 font-semibold hover:underline text-xs">${c.id}</a></td>
+    <td><div class="font-medium text-xs">${c.customer}</div><div class="text-slate-400 text-xs">${c.loyalty}</div></td>
+    <td class="text-xs">${c.branch}</td>
+    <td class="text-xs">${c.security}</td>
+    <td class="text-xs font-semibold">${curr(c.fl)}</td>
+    <td><span class="${cibilColor(c.cibil)}">${c.cibil}</span></td>
+    <td>${badge(c.statusLabel,c.sc)}</td>
+    <td class="text-xs">${c.tat}d</td>
+    <td class="text-xs ${slaColor(c.sla)}">${c.sla>0?c.sla+'h':'—'}</td>
+    <td class="flex gap-1 flex-wrap"><a href="case-details.html" class="text-blue-600 text-xs font-medium hover:underline whitespace-nowrap">View →</a></td>
+  </tr>`).join('');
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  const sb=document.getElementById('sidebar'),mb=document.getElementById('menuToggle');
+  if(mb&&sb)mb.addEventListener('click',()=>sb.classList.toggle('-translate-x-full'));
+  document.querySelectorAll('[data-modal-open]').forEach(btn=>btn.addEventListener('click',()=>{const m=document.getElementById(btn.dataset.modalOpen);if(m)m.classList.add('open')}));
+  document.querySelectorAll('[data-modal-close]').forEach(btn=>btn.addEventListener('click',()=>{const m=document.getElementById(btn.dataset.modalClose);if(m)m.classList.remove('open')}));
+  document.querySelectorAll('[data-tab-group]').forEach(btn=>btn.addEventListener('click',()=>{const g=btn.dataset.tabGroup,t=btn.dataset.tab;document.querySelectorAll(`[data-tab-group="${g}"]`).forEach(b=>{b.classList.remove('border-blue-600','text-blue-600');b.classList.add('border-transparent','text-slate-500')});btn.classList.add('border-blue-600','text-blue-600');btn.classList.remove('border-transparent','text-slate-500');document.querySelectorAll(`[data-tab-content="${g}"]`).forEach(c=>c.classList.add('hidden'));const tc=document.getElementById(t);if(tc)tc.classList.remove('hidden')}));
+  const nb=document.getElementById('notifBtn'),np=document.getElementById('notifPanel');
+  if(nb&&np){nb.addEventListener('click',()=>np.classList.toggle('hidden'));document.addEventListener('click',e=>{if(!nb.contains(e.target)&&!np.contains(e.target))np.classList.add('hidden')})}
+  const pb=document.getElementById('profileBtn'),pp=document.getElementById('profilePanel');
+  if(pb&&pp){pb.addEventListener('click',()=>pp.classList.toggle('hidden'));document.addEventListener('click',e=>{if(!pb.contains(e.target)&&!pp.contains(e.target))pp.classList.add('hidden')})}
+});
+
+</script></body></html>
